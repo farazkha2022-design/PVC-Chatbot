@@ -74,7 +74,7 @@ export const CoordinatorDashboard: React.FC<CoordinatorDashboardProps> = ({
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-[#E13845] shrink-0" />
               <span>
-                <strong>Connected Notification Inbox:</strong> farazkha.2022@gmail.com
+                <strong>Connected Notification Inbox:</strong> seobee.pk@gmail.com, farazkha.2022@gmail.com
               </span>
             </div>
             <span className="bg-[#E13845] text-white font-bold px-2 py-0.5 rounded text-[10px] uppercase">

@@ -39,7 +39,9 @@ function pvc_inject_chatbot_widget() {
     ?>
     <!-- Prime Vascular Care Floating Widget -->
     <style>
-      #pvc-chat-iframe {
+      iframe#pvc-chat-iframe,
+      iframe#pvc-chatbot-widget-iframe,
+      iframe[src*="pvc-chatbot"] {
         height: 720px !important;
         width: 440px !important;
         max-height: calc(100vh - 20px) !important;
@@ -95,7 +97,9 @@ function pvc_chatbot_leads_dashboard_page() {
 
   const iframeCode = `<!-- Prime Vascular Care - PVC Chatbot Widget (Floating Bottom Right) -->
 <style>
-  #pvc-chatbot-widget-iframe {
+  iframe#pvc-chatbot-widget-iframe,
+  iframe#pvc-chat-iframe,
+  iframe[src*="pvc-chatbot"] {
     height: 720px !important;
     width: 440px !important;
     max-height: calc(100vh - 20px) !important;

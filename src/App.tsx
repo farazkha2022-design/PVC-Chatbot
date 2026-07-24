@@ -164,7 +164,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           appointment: newReq,
-          recipientEmail: 'info@pvcdoc.com',
+          recipientEmail: 'seobee.pk@gmail.com, farazkha.2022@gmail.com, info@pvcdoc.com',
         }),
       });
     } catch (err) {

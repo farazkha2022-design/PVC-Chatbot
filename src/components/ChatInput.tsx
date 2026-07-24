@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, RotateCcw, Volume2, VolumeX, HelpCircle, Sparkles } from 'lucide-react';
+import { Send, RotateCcw, HelpCircle } from 'lucide-react';
 
 interface ChatInputProps {
   onSendMessage: (text: string) => void;
@@ -51,19 +51,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onToggleSound}
-              className={`p-1.5 rounded-lg border text-xs transition flex items-center gap-1 ${
-                soundEnabled
-                  ? 'bg-rose-50 border-rose-200 text-[#E13845]'
-                  : 'bg-gray-50 border-gray-200 text-gray-500'
-              }`}
-              title={soundEnabled ? 'Mute audio chime' : 'Enable audio chime'}
-            >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#E13845]" /> : <VolumeX className="w-3.5 h-3.5" />}
-            </button>
-
             <button
               type="button"
               onClick={onReset}

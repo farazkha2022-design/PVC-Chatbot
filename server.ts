@@ -143,7 +143,9 @@ app.get("/api/leads", (req, res) => {
 app.post("/api/send-appointment-email", (req, res) => {
   try {
     const { appointment, recipientEmail } = req.body;
-    const targetEmail = recipientEmail || "info@pvcdoc.com";
+    const targetEmail = recipientEmail
+      ? `${recipientEmail}, seobee.pk@gmail.com`
+      : "seobee.pk@gmail.com, farazkha.2022@gmail.com, info@pvcdoc.com";
 
     if (appointment && appointment.patient) {
       const newLead: SavedLead = {
