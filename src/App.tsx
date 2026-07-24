@@ -132,7 +132,7 @@ export default function App() {
       addBotMessages(
         [
           {
-            text: "Hi! 👋\nI am your PVC Virtual Assistant at Prime Vascular Care.",
+            text: "Hi! 👋\nWelcome to Prime Vascular Care.\nI'm here to help answer your questions and assist with appointments.",
           },
           {
             text: "Are you a New or Existing Patient?",
@@ -428,7 +428,7 @@ export default function App() {
       addBotMessages(
         [
           {
-            text: "Hi! 👋\nI am your PVC Virtual Assistant at Prime Vascular Care.",
+            text: "Hi! 👋\nWelcome to Prime Vascular Care.\nI'm here to help answer your questions and assist with appointments.",
           },
           {
             text: "Are you a New or Existing Patient?",
