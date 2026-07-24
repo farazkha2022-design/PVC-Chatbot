@@ -39,15 +39,15 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
 
   return (
     <div
-      className="fixed bottom-2 right-2 z-50 flex flex-col items-end pointer-events-none max-w-[calc(100vw-16px)]"
+      className="fixed inset-2 z-50 flex flex-col items-end justify-end pointer-events-none"
     >
       {/* Floating Chat Widget Window */}
       {isOpen && (
         <div
-          className={`pointer-events-auto bg-white rounded-2xl border-2 border-slate-300 flex flex-col overflow-hidden transition-all duration-300 mb-2 ${
+          className={`pointer-events-auto bg-white rounded-2xl border-2 border-slate-300 flex flex-col overflow-hidden transition-all duration-300 mb-2 shadow-2xl flex-1 min-h-0 ${
             isExpanded
-              ? 'w-[calc(100vw-16px)] sm:w-[500px] h-[calc(100vh-82px)] max-h-[620px] min-h-[380px]'
-              : 'w-[calc(100vw-16px)] sm:w-[410px] h-[calc(100vh-82px)] max-h-[510px] min-h-[340px]'
+              ? 'w-[calc(100vw-16px)] sm:w-[500px] max-h-[640px]'
+              : 'w-[calc(100vw-16px)] sm:w-[410px] max-h-[520px]'
           }`}
         >
           {/* Widget Header Bar */}
