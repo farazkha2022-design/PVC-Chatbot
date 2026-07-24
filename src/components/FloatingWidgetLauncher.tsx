@@ -88,9 +88,8 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
           </div>
 
           {/* Sub Header Notice */}
-          <div className="bg-[#E13845] text-white px-3 py-1 text-[11px] font-medium flex items-center justify-between shrink-0">
+          <div className="bg-[#E13845] text-white px-3 py-1.5 text-[11px] font-medium flex items-center justify-center text-center shrink-0">
             <span>Ask PVC Assistant anything or Request Appointment</span>
-            <span className="bg-white/20 text-white text-[9px] px-1.5 py-0.5 rounded uppercase font-bold">Live AI</span>
           </div>
 
           {/* Chat Messages Area */}
