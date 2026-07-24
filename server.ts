@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import nodemailer from "nodemailer";
 
 dotenv.config();
 
@@ -139,14 +140,129 @@ app.get("/api/leads", (req, res) => {
   res.json({ success: true, count: savedLeadsDatabase.length, leads: savedLeadsDatabase });
 });
 
+// Helper to send real emails via SMTP or Web3Forms
+async function sendEmailNotification(targetEmails: string[], appointment: any) {
+  const patient = appointment?.patient || {};
+  const subject = `🚨 NEW APPOINTMENT REQUEST: ${patient.fullName || "Patient"} (${patient.phone || "No phone"}) - Prime Vascular Care`;
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f8fafc; color: #1e293b;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0;">
+        <h2 style="color: #e13845; margin-top: 0;">Prime Vascular Care - New Appointment Request</h2>
+        <p style="font-size: 14px; color: #64748b;">A new patient request has been submitted through the PVC Virtual Assistant Chatbot.</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+          <tr style="background: #f1f5f9;">
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Patient Name:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.fullName || "Not provided"}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Phone Number:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;"><a href="tel:${patient.phone}" style="color: #e13845; font-weight: bold;">${patient.phone || "Not provided"}</a></td>
+          </tr>
+          <tr style="background: #f1f5f9;">
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Email Address:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.email || "Not provided"}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Patient Status:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.patientType || "New Patient"}</td>
+          </tr>
+          <tr style="background: #f1f5f9;">
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Main Concern / Symptoms:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.symptoms || "Vascular Consultation"}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Insurance Provider:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.insuranceProvider || "Not specified"}</td>
+          </tr>
+          <tr style="background: #f1f5f9;">
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Preferred Time:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.preferredTime || "Flexible"}</td>
+          </tr>
+        </table>
+
+        <p style="font-size: 12px; color: #94a3b8; text-align: center; margin-top: 30px;">
+          Prime Vascular Care Medical Assistant Notification System
+        </p>
+      </div>
+    </div>
+  `;
+
+  // 1. SMTP Transporter
+  const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
+  const smtpPort = parseInt(process.env.SMTP_PORT || "587");
+  const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER;
+  const smtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
+
+  if (smtpUser && smtpPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"PVC Assistant" <${smtpUser}>`,
+        to: targetEmails.join(", "),
+        subject,
+        html: htmlContent,
+      });
+      console.log(`[SMTP EMAIL SENT] Successfully sent email via Nodemailer to ${targetEmails.join(", ")}`);
+      return { sent: true, method: "smtp" };
+    } catch (err: any) {
+      console.error("[SMTP ERROR]", err?.message || err);
+    }
+  }
+
+  // 2. Web3Forms fallback
+  const web3Key = process.env.WEB3FORMS_ACCESS_KEY;
+  if (web3Key) {
+    try {
+      const resp = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          access_key: web3Key,
+          subject: subject,
+          from_name: "Prime Vascular Care Chatbot",
+          to_email: targetEmails.join(","),
+          name: patient.fullName || "Patient",
+          email: patient.email || "no-email@pvcdoc.com",
+          phone: patient.phone || "Not provided",
+          message: `New Patient Request:\nName: ${patient.fullName}\nPhone: ${patient.phone}\nEmail: ${patient.email}\nStatus: ${patient.patientType}\nSymptoms: ${patient.symptoms}\nInsurance: ${patient.insuranceProvider}\nPreferred Time: ${patient.preferredTime}`,
+        }),
+      });
+      const data = await resp.json();
+      console.log("[WEB3FORMS RESULT]", data);
+      return { sent: data.success, method: "web3forms" };
+    } catch (err) {
+      console.error("[WEB3FORMS ERROR]", err);
+    }
+  }
+
+  return { sent: false, method: "none" };
+}
+
 // Endpoint to dispatch appointment notification email and save lead
-app.post("/api/send-appointment-email", (req, res) => {
+app.post("/api/send-appointment-email", async (req, res) => {
   try {
     const { appointment, recipientEmail } = req.body;
-    const targetEmail = recipientEmail
-      ? `${recipientEmail}, seobee.pk@gmail.com`
-      : "seobee.pk@gmail.com, farazkha.2022@gmail.com, info@pvcdoc.com";
+    const targetEmailsList = ["seobee.pk@gmail.com", "farazkha.2022@gmail.com", "info@pvcdoc.com"];
+    if (recipientEmail && typeof recipientEmail === "string") {
+      recipientEmail.split(",").forEach((e) => {
+        const trimmed = e.trim();
+        if (trimmed && !targetEmailsList.includes(trimmed)) {
+          targetEmailsList.unshift(trimmed);
+        }
+      });
+    }
 
+    let savedLeadInfo: SavedLead | null = null;
     if (appointment && appointment.patient) {
       const newLead: SavedLead = {
         id: appointment.id || `lead_${Date.now()}`,
@@ -161,16 +277,24 @@ app.post("/api/send-appointment-email", (req, res) => {
       };
 
       savedLeadsDatabase.unshift(newLead);
+      savedLeadInfo = newLead;
       console.log(`[LEAD SAVED & DISPATCHED] Lead ID: ${newLead.id} saved for ${newLead.fullName} (${newLead.phone})`);
     }
 
-    console.log(`[EMAIL DISPATCH] Appointment request sent to coordinator email: ${targetEmail}`);
+    // Dispatch email asynchronously
+    const dispatchResult = await sendEmailNotification(targetEmailsList, appointment);
+
+    console.log(`[EMAIL DISPATCH] Appointment request targeted to: ${targetEmailsList.join(", ")}`);
     console.log(`[APPOINTMENT DETAILS]`, JSON.stringify(appointment, null, 2));
 
     return res.json({
       success: true,
-      message: `Lead saved successfully and email dispatch notification sent to ${targetEmail}`,
-      connectedEmail: targetEmail,
+      message: dispatchResult.sent
+        ? `Email successfully sent to ${targetEmailsList.join(", ")}!`
+        : `Submission saved to Leads Database for ${targetEmailsList.join(", ")}`,
+      emailSent: dispatchResult.sent,
+      dispatchMethod: dispatchResult.method,
+      connectedEmails: targetEmailsList,
       timestamp: new Date().toISOString(),
       savedLeadCount: savedLeadsDatabase.length,
     });
