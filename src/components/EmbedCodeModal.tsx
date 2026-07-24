@@ -41,7 +41,7 @@ function pvc_inject_chatbot_widget() {
     <iframe
       src="${currentAppUrl}"
       id="pvc-chat-iframe"
-      style="border: none; position: fixed; bottom: 0px; right: 0px; width: 440px; height: 720px; z-index: 999999; background: transparent; max-width: 100vw; max-height: 100vh;"
+      style="border: none; background: transparent; position: fixed; bottom: 10px; right: 10px; width: 440px; height: 720px; z-index: 999999; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px);"
       allow="microphone"
       allowtransparency="true"
       title="Prime Vascular Care Chatbot"
@@ -90,7 +90,7 @@ function pvc_chatbot_leads_dashboard_page() {
   src="${currentAppUrl}"
   width="440"
   height="720"
-  style="border: none; background: transparent; position: fixed; bottom: 0px; right: 0px; width: 440px; height: 720px; z-index: 999999; max-width: 100vw; max-height: 100vh;"
+  style="border: none; background: transparent; position: fixed; bottom: 10px; right: 10px; z-index: 999999; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px);"
   allow="microphone"
   allowtransparency="true"
   title="Prime Vascular Care Assistant"
@@ -103,7 +103,7 @@ function pvc_chatbot_leads_dashboard_page() {
     iframe.src = '${currentAppUrl}';
     iframe.id = 'pvc-chatbot-widget';
     iframe.allowTransparency = "true";
-    iframe.style.cssText = 'border:none; background:transparent; position:fixed; bottom:0px; right:0px; width:440px; height:720px; z-index:999999; max-width: 100vw; max-height: 100vh;';
+    iframe.style.cssText = 'border:none; background:transparent; position:fixed; bottom:10px; right:10px; width:440px; height:720px; z-index:999999; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px);';
     document.body.appendChild(iframe);
   })();
 </script>`;

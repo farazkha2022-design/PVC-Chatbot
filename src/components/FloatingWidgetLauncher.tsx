@@ -46,8 +46,8 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
         <div
           className={`pointer-events-auto bg-white rounded-2xl border-2 border-slate-300 flex flex-col overflow-hidden transition-all duration-300 mb-2 ${
             isExpanded
-              ? 'w-[calc(100vw-16px)] sm:w-[500px] h-[650px] max-h-[calc(100vh-60px)] min-h-[460px]'
-              : 'w-[calc(100vw-16px)] sm:w-[420px] h-[560px] max-h-[calc(100vh-60px)] min-h-[440px]'
+              ? 'w-[calc(100vw-16px)] sm:w-[500px] h-[calc(100vh-82px)] max-h-[620px] min-h-[380px]'
+              : 'w-[calc(100vw-16px)] sm:w-[410px] h-[calc(100vh-82px)] max-h-[510px] min-h-[340px]'
           }`}
         >
           {/* Widget Header Bar */}
