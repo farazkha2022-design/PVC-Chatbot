@@ -44,10 +44,10 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
       {/* Floating Chat Widget Window */}
       {isOpen && (
         <div
-          className={`pointer-events-auto bg-white rounded-2xl border-2 border-slate-300 flex flex-col overflow-hidden transition-all duration-300 mb-2 shadow-2xl flex-1 min-h-0 ${
+          className={`pointer-events-auto bg-white rounded-2xl border-2 border-slate-300 flex flex-col overflow-hidden transition-all duration-300 mb-2 shadow-2xl h-[calc(100vh-70px)] ${
             isExpanded
               ? 'w-[calc(100vw-16px)] sm:w-[500px] max-h-[640px]'
-              : 'w-[calc(100vw-16px)] sm:w-[410px] max-h-[520px]'
+              : 'w-[calc(100vw-16px)] sm:w-[410px] max-h-[580px]'
           }`}
         >
           {/* Widget Header Bar */}
@@ -93,7 +93,7 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
           </div>
 
           {/* Chat Messages Area */}
-          <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3.5 bg-slate-50/50">
+          <div className="flex-1 min-h-0 p-3 sm:p-4 overflow-y-auto space-y-3.5 bg-slate-50/50">
             {messages.map((msg, idx) => (
               <ChatMessage
                 key={msg.id}
