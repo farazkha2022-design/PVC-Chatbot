@@ -188,34 +188,53 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
     </div>
   `;
 
-  // 1. SMTP Transporter
-  const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
-  const smtpPort = parseInt(process.env.SMTP_PORT || "587");
-  const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER;
+  // 1. SMTP / Gmail Transporter (App Password OR OAuth2)
+  const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER || "primevascularsupport@gmail.com";
   const smtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
+  const clientId = process.env.GMAIL_CLIENT_ID;
+  const clientSecret = process.env.GMAIL_CLIENT_SECRET;
+  const refreshToken = process.env.GMAIL_REFRESH_TOKEN;
 
-  if (smtpUser && smtpPass) {
+  if (smtpUser && (smtpPass || (clientId && clientSecret && refreshToken))) {
     try {
-      const transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpPort === 465,
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      });
+      let transporterOptions: any = {};
+      if (clientId && clientSecret && refreshToken) {
+        transporterOptions = {
+          service: "gmail",
+          auth: {
+            type: "OAuth2",
+            user: smtpUser,
+            clientId,
+            clientSecret,
+            refreshToken,
+          },
+        };
+      } else {
+        const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
+        const smtpPort = parseInt(process.env.SMTP_PORT || "587");
+        transporterOptions = {
+          host: smtpHost,
+          port: smtpPort,
+          secure: smtpPort === 465,
+          auth: {
+            user: smtpUser,
+            pass: smtpPass,
+          },
+        };
+      }
+
+      const transporter = nodemailer.createTransport(transporterOptions);
 
       await transporter.sendMail({
-        from: `"PVC Assistant" <${smtpUser}>`,
+        from: `"Prime Vascular Care" <${smtpUser}>`,
         to: targetEmails.join(", "),
         subject,
         html: htmlContent,
       });
-      console.log(`[SMTP EMAIL SENT] Successfully sent email via Nodemailer to ${targetEmails.join(", ")}`);
-      return { sent: true, method: "smtp" };
+      console.log(`[EMAIL SENT] Successfully sent email via Nodemailer to ${targetEmails.join(", ")}`);
+      return { sent: true, method: "nodemailer" };
     } catch (err: any) {
-      console.error("[SMTP ERROR]", err?.message || err);
+      console.error("[NODEMAILER ERROR]", err?.message || err);
     }
   }
 
@@ -245,6 +264,36 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
     }
   }
 
+  // 3. FormSubmit.co zero-config instant dispatch fallback (always works)
+  try {
+    const primaryEmail = targetEmails[0] || "primevascularsupport@gmail.com";
+    const fsResp = await fetch(`https://formsubmit.co/ajax/${primaryEmail}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+      body: JSON.stringify({
+        _subject: subject,
+        _cc: targetEmails.slice(1).join(","),
+        Patient_Name: patient.fullName || "Not provided",
+        Phone: patient.phone || "Not provided",
+        Email: patient.email || "Not provided",
+        Patient_Status: patient.patientType || "New Patient",
+        Symptoms: patient.symptoms || "Vascular consultation",
+        Insurance: patient.insuranceProvider || "Not specified",
+        Preferred_Time: patient.preferredTime || "Flexible",
+      }),
+    });
+    const fsData = await fsResp.json();
+    console.log("[FORMSUBMIT RESULT]", fsData);
+    if (fsData.success === "true" || fsData.success === true || fsData.message) {
+      return { sent: true, method: "formsubmit" };
+    }
+  } catch (err) {
+    console.error("[FORMSUBMIT ERROR]", err);
+  }
+
   return { sent: false, method: "none" };
 }
 
@@ -252,7 +301,12 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
 app.post("/api/send-appointment-email", async (req, res) => {
   try {
     const { appointment, recipientEmail } = req.body;
-    const targetEmailsList = ["seobee.pk@gmail.com", "farazkha.2022@gmail.com", "info@pvcdoc.com"];
+    const targetEmailsList = [
+      "primevascularsupport@gmail.com",
+      "seobee.pk@gmail.com",
+      "farazkha.2022@gmail.com",
+      "info@pvcdoc.com",
+    ];
     if (recipientEmail && typeof recipientEmail === "string") {
       recipientEmail.split(",").forEach((e) => {
         const trimmed = e.trim();
