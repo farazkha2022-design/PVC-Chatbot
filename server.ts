@@ -140,6 +140,41 @@ app.get("/api/leads", (req, res) => {
   res.json({ success: true, count: savedLeadsDatabase.length, leads: savedLeadsDatabase });
 });
 
+// In-memory runtime SMTP and Web3Forms settings
+let runtimeSmtpConfig = {
+  user: process.env.SMTP_USER || process.env.GMAIL_USER || "primevascularsupport@gmail.com",
+  pass: process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "",
+  web3Key: process.env.WEB3FORMS_ACCESS_KEY || "",
+};
+
+// Endpoint to update SMTP / Email settings dynamically
+app.post("/api/smtp-config", (req, res) => {
+  const { user, pass, web3Key } = req.body;
+  if (user && typeof user === "string") runtimeSmtpConfig.user = user.trim();
+  if (pass !== undefined && typeof pass === "string") runtimeSmtpConfig.pass = pass.trim();
+  if (web3Key !== undefined && typeof web3Key === "string") runtimeSmtpConfig.web3Key = web3Key.trim();
+
+  console.log(`[SMTP CONFIG UPDATED] User: ${runtimeSmtpConfig.user}, Pass configured: ${Boolean(runtimeSmtpConfig.pass)}, Web3Key configured: ${Boolean(runtimeSmtpConfig.web3Key)}`);
+
+  return res.json({
+    success: true,
+    message: "Email dispatch settings updated successfully!",
+    config: {
+      user: runtimeSmtpConfig.user,
+      hasPass: Boolean(runtimeSmtpConfig.pass),
+      hasWeb3Key: Boolean(runtimeSmtpConfig.web3Key),
+    },
+  });
+});
+
+app.get("/api/smtp-config", (req, res) => {
+  return res.json({
+    user: runtimeSmtpConfig.user,
+    hasPass: Boolean(runtimeSmtpConfig.pass),
+    hasWeb3Key: Boolean(runtimeSmtpConfig.web3Key),
+  });
+});
+
 // Helper to send real emails via SMTP or Web3Forms
 async function sendEmailNotification(targetEmails: string[], appointment: any) {
   const patient = appointment?.patient || {};
@@ -188,42 +223,23 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
     </div>
   `;
 
-  // 1. SMTP / Gmail Transporter (App Password OR OAuth2)
-  const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER || "primevascularsupport@gmail.com";
-  const smtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
-  const clientId = process.env.GMAIL_CLIENT_ID;
-  const clientSecret = process.env.GMAIL_CLIENT_SECRET;
-  const refreshToken = process.env.GMAIL_REFRESH_TOKEN;
+  const logs: string[] = [];
 
-  if (smtpUser && (smtpPass || (clientId && clientSecret && refreshToken))) {
+  // 1. SMTP Transporter (Gmail App Password)
+  const smtpUser = runtimeSmtpConfig.user || process.env.SMTP_USER || "primevascularsupport@gmail.com";
+  const smtpPass = runtimeSmtpConfig.pass || process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
+
+  if (smtpUser && smtpPass) {
     try {
-      let transporterOptions: any = {};
-      if (clientId && clientSecret && refreshToken) {
-        transporterOptions = {
-          service: "gmail",
-          auth: {
-            type: "OAuth2",
-            user: smtpUser,
-            clientId,
-            clientSecret,
-            refreshToken,
-          },
-        };
-      } else {
-        const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
-        const smtpPort = parseInt(process.env.SMTP_PORT || "587");
-        transporterOptions = {
-          host: smtpHost,
-          port: smtpPort,
-          secure: smtpPort === 465,
-          auth: {
-            user: smtpUser,
-            pass: smtpPass,
-          },
-        };
-      }
-
-      const transporter = nodemailer.createTransport(transporterOptions);
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || "smtp.gmail.com",
+        port: parseInt(process.env.SMTP_PORT || "587"),
+        secure: false,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
 
       await transporter.sendMail({
         from: `"Prime Vascular Care" <${smtpUser}>`,
@@ -231,15 +247,19 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
         subject,
         html: htmlContent,
       });
-      console.log(`[EMAIL SENT] Successfully sent email via Nodemailer to ${targetEmails.join(", ")}`);
-      return { sent: true, method: "nodemailer" };
+      console.log(`[SMTP SUCCESS] Sent email directly via Nodemailer to ${targetEmails.join(", ")}`);
+      return { sent: true, method: "smtp_nodemailer", details: `Direct Nodemailer SMTP sent to ${targetEmails.join(", ")}` };
     } catch (err: any) {
-      console.error("[NODEMAILER ERROR]", err?.message || err);
+      const errMsg = `Nodemailer SMTP failed: ${err?.message || err}`;
+      console.error("[SMTP ERROR]", errMsg);
+      logs.push(errMsg);
     }
+  } else {
+    logs.push("Nodemailer SMTP skipped: No App Password set.");
   }
 
   // 2. Web3Forms fallback
-  const web3Key = process.env.WEB3FORMS_ACCESS_KEY;
+  const web3Key = runtimeSmtpConfig.web3Key || process.env.WEB3FORMS_ACCESS_KEY;
   if (web3Key) {
     try {
       const resp = await fetch("https://api.web3forms.com/submit", {
@@ -258,43 +278,55 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
       });
       const data = await resp.json();
       console.log("[WEB3FORMS RESULT]", data);
-      return { sent: data.success, method: "web3forms" };
-    } catch (err) {
-      console.error("[WEB3FORMS ERROR]", err);
+      if (data.success) {
+        return { sent: true, method: "web3forms", details: `Web3Forms API sent to ${targetEmails.join(", ")}` };
+      }
+      logs.push(`Web3Forms error: ${JSON.stringify(data)}`);
+    } catch (err: any) {
+      logs.push(`Web3Forms error: ${err?.message || err}`);
     }
   }
 
-  // 3. FormSubmit.co zero-config instant dispatch fallback (always works)
+  // 3. FormSubmit.co multi-target dispatch
   try {
-    const primaryEmail = targetEmails[0] || "primevascularsupport@gmail.com";
-    const fsResp = await fetch(`https://formsubmit.co/ajax/${primaryEmail}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      },
-      body: JSON.stringify({
-        _subject: subject,
-        _cc: targetEmails.slice(1).join(","),
-        Patient_Name: patient.fullName || "Not provided",
-        Phone: patient.phone || "Not provided",
-        Email: patient.email || "Not provided",
-        Patient_Status: patient.patientType || "New Patient",
-        Symptoms: patient.symptoms || "Vascular consultation",
-        Insurance: patient.insuranceProvider || "Not specified",
-        Preferred_Time: patient.preferredTime || "Flexible",
-      }),
-    });
-    const fsData = await fsResp.json();
-    console.log("[FORMSUBMIT RESULT]", fsData);
-    if (fsData.success === "true" || fsData.success === true || fsData.message) {
-      return { sent: true, method: "formsubmit" };
+    let anySent = false;
+    let formSubmitDetails = "";
+    for (const email of targetEmails) {
+      if (!email.includes("@")) continue;
+      const fsResp = await fetch(`https://formsubmit.co/ajax/${email.trim()}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: JSON.stringify({
+          _subject: subject,
+          _captcha: "false",
+          _template: "table",
+          Patient_Name: patient.fullName || "Not provided",
+          Phone: patient.phone || "Not provided",
+          Email: patient.email || "Not provided",
+          Patient_Status: patient.patientType || "New Patient",
+          Symptoms: patient.symptoms || "Vascular consultation",
+          Insurance: patient.insuranceProvider || "Not specified",
+          Preferred_Time: patient.preferredTime || "Flexible",
+        }),
+      });
+      const fsData = await fsResp.json();
+      console.log(`[FORMSUBMIT RESULT for ${email}]`, fsData);
+      formSubmitDetails += `${email}: ${fsData.message || JSON.stringify(fsData)}; `;
+      if (fsData.success === "true" || fsData.success === true || fsData.message) {
+        anySent = true;
+      }
     }
-  } catch (err) {
-    console.error("[FORMSUBMIT ERROR]", err);
+    if (anySent) {
+      return { sent: true, method: "formsubmit", details: formSubmitDetails };
+    }
+  } catch (err: any) {
+    logs.push(`FormSubmit error: ${err?.message || err}`);
   }
 
-  return { sent: false, method: "none" };
+  return { sent: false, method: "none", logs };
 }
 
 // Endpoint to dispatch appointment notification email and save lead

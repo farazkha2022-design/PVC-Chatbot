@@ -70,16 +70,83 @@ export const CoordinatorDashboard: React.FC<CoordinatorDashboardProps> = ({
         {/* Content */}
         <div className="p-6 space-y-4 flex-1">
           {/* Connected email alert banner */}
-          <div className="bg-rose-50 border border-rose-200 p-3.5 rounded-xl flex items-center justify-between text-xs text-rose-950">
-            <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-[#E13845] shrink-0" />
-              <span>
-                <strong>Connected Notification Inbox:</strong> seobee.pk@gmail.com, farazkha.2022@gmail.com
+          <div className="bg-rose-50 border border-rose-200 p-4 rounded-xl space-y-3 text-xs text-rose-950">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Mail className="w-4 h-4 text-[#E13845] shrink-0" />
+                <span>
+                  <strong>Target Recipient Emails:</strong> primevascularsupport@gmail.com, farazkha.2022@gmail.com, seobee.pk@gmail.com, info@pvcdoc.com
+                </span>
+              </div>
+              <span className="bg-[#E13845] text-white font-bold px-2.5 py-0.5 rounded text-[10px] uppercase shrink-0">
+                Active Receiver
               </span>
             </div>
-            <span className="bg-[#E13845] text-white font-bold px-2 py-0.5 rounded text-[10px] uppercase">
-              Connected & Active
-            </span>
+
+            <div className="bg-white p-3 rounded-lg border border-rose-100 space-y-2">
+              <p className="font-bold text-gray-800 text-xs flex items-center gap-1.5">
+                ⚡ Option 1: Quick 1-Click FormSubmit Email Setup (No Password Needed)
+              </p>
+              <p className="text-[11px] text-gray-600">
+                Check your inbox at <strong>primevascularsupport@gmail.com</strong> or <strong>farazkha.2022@gmail.com</strong> (or spam folder) for an email from <em>FormSubmit</em> titled <strong>"FormSubmit - Activate your form"</strong>. Click <strong>"Activate Form"</strong> once to activate direct email delivery!
+              </p>
+            </div>
+
+            <div className="bg-slate-900 text-white p-3.5 rounded-lg space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-xs text-rose-300">🔑 Option 2: Gmail App Password (Direct Nodemailer SMTP)</span>
+                <span className="text-[10px] text-gray-400">Recommended for instant delivery</span>
+              </div>
+              <p className="text-[11px] text-gray-300">
+                If you have a 16-character Gmail App Password from Google Account Security, enter it below for instant direct email dispatch:
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="password"
+                  placeholder="Paste 16-character Gmail App Password (e.g. xxxx xxxx xxxx xxxx)"
+                  className="bg-slate-800 text-white border border-slate-700 rounded px-3 py-1.5 text-xs flex-1 focus:outline-none focus:border-rose-400 placeholder-gray-500"
+                  onChange={(e) => {
+                    const pass = e.target.value;
+                    if (pass.length >= 8) {
+                      fetch('/api/smtp-config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ user: 'primevascularsupport@gmail.com', pass }),
+                      });
+                    }
+                  }}
+                />
+                <button
+                  onClick={async () => {
+                    try {
+                      const res = await fetch('/api/send-appointment-email', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          appointment: {
+                            id: 'TEST-REQ',
+                            patient: {
+                              fullName: 'Test Patient',
+                              phone: '571-631-7488',
+                              email: 'primevascularsupport@gmail.com',
+                              patientType: 'Test Submission',
+                              symptoms: 'Vascular Consultation Test',
+                            },
+                          },
+                        }),
+                      });
+                      const data = await res.json();
+                      alert(`Test Dispatch Result:\n\nEmail Sent: ${data.emailSent}\nMethod: ${data.dispatchMethod}\nMessage: ${data.message}`);
+                    } catch (err: any) {
+                      alert('Test email failed: ' + err.message);
+                    }
+                  }}
+                  className="bg-[#E13845] hover:bg-rose-700 text-white font-semibold text-xs px-3 py-1.5 rounded transition shrink-0"
+                >
+                  🚀 Test Send Email Now
+                </button>
+              </div>
+            </div>
           </div>
 
           {requests.length === 0 ? (
