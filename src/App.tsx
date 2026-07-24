@@ -39,6 +39,7 @@ export default function App() {
 
   // Layout View Mode (Full Screen vs Floating Widget)
   const [isWidgetMode, setIsWidgetMode] = useState<boolean>(true);
+  const [widgetPosition, setWidgetPosition] = useState<'bottom-left' | 'bottom-right'>('bottom-right');
 
   // Modals & Drawers
   const [isSummaryOpen, setIsSummaryOpen] = useState<boolean>(false);
@@ -312,7 +313,7 @@ export default function App() {
             text: `Thank you, ${updated.fullName || 'there'}! Your information has been saved successfully.`,
           },
           {
-            text: `✅ Your information has been registered with our care team.\n\n📞 Our patient coordinator team at Prime Vascular Care will reach out directly to your phone number (${updated.phone}) shortly!`,
+            text: `✅ Your request details (Name: ${updated.fullName}, Phone: ${updated.phone}, Email: ${updated.email}) have been submitted and sent directly to info@pvcdoc.com.\n\n📞 Our patient coordinator team at Prime Vascular Care will reach out directly to your phone number (${updated.phone}) shortly!`,
           },
           {
             text: 'Is there anything else I can assist you with today?',
@@ -399,7 +400,7 @@ export default function App() {
       setIsTyping(false);
       await addBotMessages([
         {
-          text: 'Simply Psychology is dedicated to offering warm, compassionate therapy sessions. Is there anything else I can help you with today?',
+          text: 'Prime Vascular Care is dedicated to providing specialized vascular surgical care. Is there anything else I can help you with today?',
         },
       ]);
     }
@@ -444,109 +445,23 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-gray-800 antialiased selection:bg-rose-200 relative">
-      {/* Top Navigation Header */}
-      <Header
-        onOpenSummary={() => setIsSummaryOpen(true)}
-        onOpenInfo={() => setIsInfoOpen(true)}
-        onOpenDashboard={() => setIsDashboardOpen(true)}
-        onOpenEmbedCode={() => setIsEmbedCodeOpen(true)}
-        isWidgetMode={isWidgetMode}
-        onToggleWidgetMode={() => setIsWidgetMode(!isWidgetMode)}
-        requestCount={requests.length}
-      />
-
-      {isWidgetMode ? (
-        /* Practice Website Mockup Backdrop with Floating Chatbot Widget on bottom right */
-        <div className="flex-1 bg-slate-100 flex flex-col items-center justify-center p-6 text-center space-y-6 relative overflow-hidden">
-          {/* Mock Hero Section */}
-          <div className="max-w-3xl mx-auto space-y-4 py-8">
-            <div className="inline-flex items-center gap-2 bg-rose-50 text-[#E13845] border border-rose-200 px-4 py-1.5 rounded-full text-xs font-bold shadow-xs">
-              <span>PRIME VASCULAR CARE • CLINICAL EXCELLENCE</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-              Advanced Vascular & Endovascular Surgery
-            </h1>
-
-            <p className="text-sm text-gray-600 max-w-xl mx-auto leading-relaxed">
-              Specialized care for varicose veins, peripheral artery disease (PAD), venous insufficiency, and dialysis access. Use the floating <strong>PVC Assistant</strong> chatbot widget at the bottom right!
-            </p>
-
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <button
-                onClick={() => setIsEmbedCodeOpen(true)}
-                className="px-5 py-2.5 bg-[#E13845] hover:bg-[#c92d39] text-white font-bold text-xs rounded-xl transition shadow-md flex items-center gap-2"
-              >
-                <span>Get Website Embed Code & WordPress Plugin</span>
-              </button>
-
-              <button
-                onClick={() => setIsWidgetMode(false)}
-                className="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-xl border border-slate-300 transition shadow-xs"
-              >
-                <span>Center Standalone Chatbot View</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Single Floating Widget Launcher Window on bottom right */}
-          <FloatingWidgetLauncher
-            messages={messages}
-            isTyping={isTyping}
-            soundEnabled={soundEnabled}
-            onSendMessage={(txt) => handleUserAction(txt, false)}
-            onReset={handleReset}
-            onToggleSound={() => setSoundEnabled(!soundEnabled)}
-            onAskQuestionClick={() => handleUserAction('Ask a Question', true)}
-            onButtonClick={(val) => handleUserAction(val, true)}
-            onOpenEmbedModal={() => setIsEmbedCodeOpen(true)}
-            chatEndRef={chatEndRef}
-          />
-        </div>
-      ) : (
-        /* Full Page Standalone Chat Interface (No duplicate widget on side) */
-        <>
-          <main className="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-between">
-            {/* Chat History */}
-            <div className="flex-1 space-y-4 pb-6">
-              {messages.map((msg, idx) => (
-                <ChatMessage
-                  key={msg.id}
-                  message={msg}
-                  onButtonClick={(val) => handleUserAction(val, true)}
-                  isLastBotMessage={idx === messages.length - 1}
-                  disabledButtons={idx !== messages.length - 1}
-                />
-              ))}
-
-              {/* Typing Indicator */}
-              {isTyping && (
-                <div className="flex items-center gap-2 text-[#E13845] text-xs font-medium bg-white border border-rose-100 px-3.5 py-2.5 rounded-2xl w-fit shadow-xs animate-pulse">
-                  <div className="w-2 h-2 rounded-full bg-[#E13845] animate-bounce"></div>
-                  <div className="w-2 h-2 rounded-full bg-[#E13845] animate-bounce delay-100"></div>
-                  <div className="w-2 h-2 rounded-full bg-[#E13845] animate-bounce delay-200"></div>
-                  <span className="ml-1 text-gray-500">PVC Assistant is typing...</span>
-                </div>
-              )}
-
-              <div ref={chatEndRef} />
-            </div>
-          </main>
-
-          {/* Bottom Sticky Input Bar */}
-          <ChatInput
-            onSendMessage={(txt) => handleUserAction(txt, false)}
-            onReset={handleReset}
-            isTyping={isTyping}
-            soundEnabled={soundEnabled}
-            onToggleSound={() => setSoundEnabled(!soundEnabled)}
-            onAskQuestionClick={() => {
-              handleUserAction('Ask a Question', true);
-            }}
-          />
-        </>
-      )}
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-gray-800 antialiased selection:bg-rose-200 relative overflow-hidden">
+      {/* Floating Chatbot Launcher & Popup Window at Bottom Right */}
+      <div className="flex-1 relative flex flex-col items-center justify-center p-4">
+        <FloatingWidgetLauncher
+          messages={messages}
+          isTyping={isTyping}
+          soundEnabled={soundEnabled}
+          onSendMessage={(txt) => handleUserAction(txt, false)}
+          onReset={handleReset}
+          onToggleSound={() => setSoundEnabled(!soundEnabled)}
+          onAskQuestionClick={() => handleUserAction('Ask a Question', true)}
+          onButtonClick={(val) => handleUserAction(val, true)}
+          onOpenEmbedModal={() => setIsEmbedCodeOpen(true)}
+          chatEndRef={chatEndRef}
+          position="bottom-right"
+        />
+      </div>
 
       {/* Slide-over Patient Intake Summary */}
       <PatientSummaryDrawer

@@ -16,6 +16,7 @@ interface FloatingWidgetLauncherProps {
   onButtonClick: (value: string) => void;
   onOpenEmbedModal: () => void;
   chatEndRef: React.RefObject<HTMLDivElement | null>;
+  position?: 'bottom-left' | 'bottom-right';
 }
 
 export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
@@ -29,12 +30,19 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
   onButtonClick,
   onOpenEmbedModal,
   chatEndRef,
+  position = 'bottom-right',
 }) => {
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
 
+  const isLeft = position === 'bottom-left';
+
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
+    <div
+      className={`fixed bottom-4 z-50 flex flex-col ${
+        isLeft ? 'left-4 items-start' : 'right-4 items-end'
+      }`}
+    >
       {/* Floating Chat Widget Window */}
       {isOpen && (
         <div
@@ -63,15 +71,6 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
             </div>
 
             <div className="flex items-center gap-1">
-              <button
-                onClick={onOpenEmbedModal}
-                className="p-1.5 text-gray-300 hover:text-white hover:bg-slate-800 rounded-lg transition text-[11px] flex items-center gap-1 font-mono"
-                title="Get website code snippet"
-              >
-                <Code className="w-3.5 h-3.5 text-rose-400" />
-                <span className="hidden sm:inline">Code</span>
-              </button>
-
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 className="p-1.5 text-gray-300 hover:text-white hover:bg-slate-800 rounded-lg transition"

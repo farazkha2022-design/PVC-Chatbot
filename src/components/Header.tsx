@@ -9,6 +9,8 @@ interface HeaderProps {
   onOpenEmbedCode: () => void;
   isWidgetMode: boolean;
   onToggleWidgetMode: () => void;
+  widgetPosition: 'bottom-left' | 'bottom-right';
+  onTogglePosition: () => void;
   requestCount: number;
 }
 
@@ -19,6 +21,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenEmbedCode,
   isWidgetMode,
   onToggleWidgetMode,
+  widgetPosition,
+  onTogglePosition,
   requestCount,
 }) => {
   return (
@@ -33,11 +37,21 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onToggleWidgetMode}
               className="bg-white/20 hover:bg-white/30 text-white px-2.5 py-0.5 rounded text-[11px] transition flex items-center gap-1 font-medium"
-              title="Toggle floating widget layout"
+              title="Switch between Floating Widget and Centered view"
             >
               <MessageSquare className="w-3 h-3" />
-              <span>{isWidgetMode ? 'Full Page View' : 'Floating Widget Mode'}</span>
+              <span>{isWidgetMode ? 'Centered View' : 'Floating Widget View'}</span>
             </button>
+
+            {isWidgetMode && (
+              <button
+                onClick={onTogglePosition}
+                className="bg-white/20 hover:bg-white/30 text-white px-2 py-0.5 rounded text-[11px] transition font-medium"
+                title="Toggle position between Left and Right"
+              >
+                <span>Position: {widgetPosition === 'bottom-left' ? '👈 Left' : '👉 Right'}</span>
+              </button>
+            )}
 
             <button
               onClick={onOpenEmbedCode}

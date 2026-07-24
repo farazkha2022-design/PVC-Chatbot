@@ -18,7 +18,9 @@ export const EmbedCodeModal: React.FC<EmbedCodeModalProps> = ({
 
   if (!isOpen) return null;
 
-  const currentAppUrl = appUrl || window.location.href;
+  const currentAppUrl = appUrl && !appUrl.includes('ais-dev') && !appUrl.includes('localhost') 
+    ? appUrl 
+    : 'https://pvc-chatbot.vercel.app';
 
   const wordpressPluginCode = `<?php
 /**
@@ -82,7 +84,7 @@ function pvc_chatbot_leads_dashboard_page() {
 }
 `;
 
-  const iframeCode = `<!-- Prime Vascular Care - PVC Chatbot Widget -->
+  const iframeCode = `<!-- Prime Vascular Care - PVC Chatbot Widget (Floating Bottom Right) -->
 <iframe
   src="${currentAppUrl}"
   width="420"
@@ -108,7 +110,7 @@ function pvc_chatbot_leads_dashboard_page() {
   onclick="window.open('${currentAppUrl}', 'PVC_Chatbot', 'width=450,height=680,scrollbars=yes,resizable=yes')"
   style="background-color: #E13845; color: white; padding: 12px 24px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: sans-serif; box-shadow: 0 4px 12px rgba(225,56,69,0.3);"
 >
-  💬 Chat with Emily (Prime Vascular Care)
+  💬 Chat with PVC Assistant (Prime Vascular Care)
 </button>`;
 
   const getActiveCode = () => {
