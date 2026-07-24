@@ -30,7 +30,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     >
       {/* Avatar for Bot */}
       {isBot && (
-        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0B132B] to-[#1E6091] text-white flex items-center justify-center shrink-0 text-[10px] font-extrabold shadow-xs mt-1 ring-1 ring-rose-200">
+        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0B132B] to-[#1E6091] text-white flex items-center justify-center shrink-0 text-[10px] font-extrabold mt-1 ring-1 ring-rose-200">
           PVC
         </div>
       )}
@@ -38,7 +38,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       {/* Message Content Bubble */}
       <div className={`max-w-[85%] sm:max-w-[75%] ${isBot ? 'items-start text-left' : 'items-end text-right flex flex-col'}`}>
         <div
-          className={`rounded-2xl px-4 py-3 shadow-xs text-sm leading-relaxed text-left ${
+          className={`rounded-2xl px-4 py-3 text-sm leading-relaxed text-left ${
             message.isEmergencyAlert
               ? 'bg-red-50 border-2 border-red-300 text-red-950 font-medium'
               : isBot
@@ -78,7 +78,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 whileTap={{ scale: disabledButtons ? 1 : 0.98 }}
                 onClick={() => onButtonClick && !disabledButtons && onButtonClick(btn.actionValue)}
                 disabled={disabledButtons}
-                className={`px-5 py-2.5 text-sm font-semibold rounded-full transition shadow-xs flex items-center gap-1.5 ${
+                className={`px-5 py-2.5 text-sm font-semibold rounded-full transition flex items-center gap-1.5 ${
                   disabledButtons
                     ? 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed'
                     : 'bg-[#E13845] text-white hover:bg-[#c92d39] cursor-pointer'

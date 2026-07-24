@@ -39,17 +39,15 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
 
   return (
     <div
-      className={`fixed bottom-4 z-50 flex flex-col ${
-        isLeft ? 'left-4 items-start' : 'right-4 items-end'
-      }`}
+      className="fixed bottom-2 right-2 z-50 flex flex-col items-end pointer-events-none max-w-[calc(100vw-16px)]"
     >
       {/* Floating Chat Widget Window */}
       {isOpen && (
         <div
-          className={`bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden transition-all duration-300 mb-3 ${
+          className={`pointer-events-auto bg-white rounded-2xl border-2 border-slate-300 flex flex-col overflow-hidden transition-all duration-300 mb-2.5 ${
             isExpanded
-              ? 'w-[92vw] sm:w-[540px] h-[85vh] max-h-[750px]'
-              : 'w-[90vw] sm:w-[410px] h-[80vh] max-h-[640px]'
+              ? 'w-[calc(100vw-16px)] sm:w-[500px] h-[calc(100vh-80px)] max-h-[720px]'
+              : 'w-[calc(100vw-16px)] sm:w-[410px] h-[calc(100vh-80px)] max-h-[620px]'
           }`}
         >
           {/* Widget Header Bar */}
@@ -109,7 +107,7 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
 
             {/* Typing Indicator */}
             {isTyping && (
-              <div className="flex items-center gap-2 text-[#E13845] text-xs font-medium bg-white border border-rose-100 px-3 py-2 rounded-2xl w-fit shadow-xs animate-pulse">
+              <div className="flex items-center gap-2 text-[#E13845] text-xs font-medium bg-white border border-rose-100 px-3 py-2 rounded-2xl w-fit animate-pulse">
                 <div className="w-1.5 h-1.5 rounded-full bg-[#E13845] animate-bounce"></div>
                 <div className="w-1.5 h-1.5 rounded-full bg-[#E13845] animate-bounce delay-100"></div>
                 <div className="w-1.5 h-1.5 rounded-full bg-[#E13845] animate-bounce delay-200"></div>
@@ -137,27 +135,27 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
       {/* Floating Button / Bubble Launcher */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="group relative bg-[#0B132B] hover:bg-[#121c3b] text-white p-3.5 sm:p-4 rounded-full shadow-2xl border-2 border-[#E13845] transition-all transform hover:scale-105 active:scale-95 flex items-center gap-3 cursor-pointer"
+        className="pointer-events-auto bg-[#0B132B] hover:bg-[#121c3b] text-white px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full border-2 border-[#E13845] transition-all transform hover:scale-102 active:scale-95 flex items-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0"
         title="Open Prime Vascular Care Chatbot"
       >
-        <div className="relative">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#E13845] flex items-center justify-center text-white font-black text-xs shadow-inner">
+        <div className="relative shrink-0">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#E13845] flex items-center justify-center text-white font-black text-xs">
             PVC
           </div>
-          <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full animate-ping"></span>
-          <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></span>
+          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[#0B132B] rounded-full animate-ping"></span>
+          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[#0B132B] rounded-full"></span>
         </div>
 
-        <div className="text-left hidden sm:block pr-1">
+        <div className="text-left shrink-0">
           <p className="text-xs font-extrabold text-white leading-tight flex items-center gap-1">
             <span>Chat with PVC Assistant</span>
-            <Sparkles className="w-3 h-3 text-amber-300 fill-amber-300" />
+            <Sparkles className="w-3 h-3 text-amber-300 fill-amber-300 shrink-0" />
           </p>
-          <p className="text-[10px] text-rose-200">Prime Vascular Care</p>
+          <p className="text-[10px] text-rose-200 font-medium leading-none mt-0.5">Prime Vascular Care</p>
         </div>
 
-        <div className="bg-[#E13845] text-white p-1.5 rounded-full text-xs">
-          {isOpen ? <X className="w-4 h-4" /> : <MessageSquare className="w-4 h-4" />}
+        <div className="bg-[#E13845] text-white p-1.5 rounded-full text-xs shrink-0 ml-1">
+          {isOpen ? <X className="w-3.5 h-3.5" /> : <MessageSquare className="w-3.5 h-3.5" />}
         </div>
       </button>
     </div>

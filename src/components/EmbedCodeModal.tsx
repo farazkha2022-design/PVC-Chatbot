@@ -87,10 +87,11 @@ function pvc_chatbot_leads_dashboard_page() {
   const iframeCode = `<!-- Prime Vascular Care - PVC Chatbot Widget (Floating Bottom Right) -->
 <iframe
   src="${currentAppUrl}"
-  width="420"
-  height="660"
-  style="border: none; border-radius: 18px; box-shadow: 0 12px 35px rgba(0,0,0,0.2); position: fixed; bottom: 20px; right: 20px; z-index: 999999; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px);"
+  width="440"
+  height="720"
+  style="border: none; background: transparent; position: fixed; bottom: 10px; right: 10px; z-index: 999999; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px);"
   allow="microphone"
+  allowtransparency="true"
   title="Prime Vascular Care Assistant"
 ></iframe>`;
 
@@ -100,7 +101,8 @@ function pvc_chatbot_leads_dashboard_page() {
     var iframe = document.createElement('iframe');
     iframe.src = '${currentAppUrl}';
     iframe.id = 'pvc-chatbot-widget';
-    iframe.style.cssText = 'border:none; position:fixed; bottom:20px; right:20px; width:420px; height:660px; z-index:999999; border-radius:20px; box-shadow:0 12px 40px rgba(0,0,0,0.22); max-width: calc(100vw - 30px); max-height: calc(100vh - 30px);';
+    iframe.allowTransparency = "true";
+    iframe.style.cssText = 'border:none; background:transparent; position:fixed; bottom:10px; right:10px; width:440px; height:720px; z-index:999999; max-width: calc(100vw - 20px); max-height: calc(100vh - 20px);';
     document.body.appendChild(iframe);
   })();
 </script>`;

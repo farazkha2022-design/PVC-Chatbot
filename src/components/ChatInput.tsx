@@ -35,7 +35,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   };
 
   return (
-    <div className="bg-white border-t border-gray-200 p-3 sm:p-4 sticky bottom-0 z-10 shadow-lg">
+    <div className="bg-white border-t border-gray-200 p-3 sm:p-4 sticky bottom-0 z-10">
       <div className="max-w-4xl mx-auto">
         {/* Quick Helper Pill Row */}
         <div className="flex items-center justify-between gap-2 mb-2">
@@ -85,7 +85,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             placeholder="Type your response or ask PVC Assistant..."
             rows={1}
             disabled={isTyping}
-            className="w-full pl-4 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#E13845]/40 focus:border-[#E13845] text-sm text-gray-800 placeholder-gray-400 resize-none transition shadow-inner"
+            className="w-full pl-4 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#E13845]/40 focus:border-[#E13845] text-sm text-gray-800 placeholder-gray-400 resize-none transition"
           />
 
           <button
@@ -94,7 +94,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             className={`absolute right-2.5 p-2 rounded-lg text-white transition flex items-center justify-center ${
               !inputText.trim() || isTyping
                 ? 'bg-gray-300 cursor-not-allowed'
-                : 'bg-[#E13845] hover:bg-[#c92d39] cursor-pointer shadow-xs'
+                : 'bg-[#E13845] hover:bg-[#c92d39] cursor-pointer'
             }`}
           >
             <Send className="w-4 h-4" />

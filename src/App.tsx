@@ -445,9 +445,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-gray-800 antialiased selection:bg-rose-200 relative overflow-hidden">
+    <div className="h-screen w-screen bg-transparent flex flex-col font-sans text-gray-800 antialiased selection:bg-rose-200 relative overflow-hidden">
       {/* Floating Chatbot Launcher & Popup Window at Bottom Right */}
-      <div className="flex-1 relative flex flex-col items-center justify-center p-4">
+      <div className="flex-1 relative flex flex-col items-end justify-end p-0 bg-transparent">
         <FloatingWidgetLauncher
           messages={messages}
           isTyping={isTyping}
