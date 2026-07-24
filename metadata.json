@@ -1,0 +1,6 @@
+{
+  "name": "Prime Vascular Care - Virtual Assistant Emily",
+  "description": "Virtual assistant for Prime Vascular Care guiding new and existing patients through appointment requests and vascular care inquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
