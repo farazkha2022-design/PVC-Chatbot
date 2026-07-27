@@ -143,7 +143,7 @@ app.get("/api/leads", (req, res) => {
 // In-memory runtime SMTP and Web3Forms settings
 let runtimeSmtpConfig = {
   user: process.env.SMTP_USER || process.env.GMAIL_USER || "primevascularsupport@gmail.com",
-  pass: process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "",
+  pass: (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "funloomgvkdowcec").replace(/\s+/g, ""),
   web3Key: process.env.WEB3FORMS_ACCESS_KEY || "",
 };
 
@@ -151,7 +151,7 @@ let runtimeSmtpConfig = {
 app.post("/api/smtp-config", (req, res) => {
   const { user, pass, web3Key } = req.body;
   if (user && typeof user === "string") runtimeSmtpConfig.user = user.trim();
-  if (pass !== undefined && typeof pass === "string") runtimeSmtpConfig.pass = pass.trim();
+  if (pass !== undefined && typeof pass === "string") runtimeSmtpConfig.pass = pass.trim().replace(/\s+/g, "");
   if (web3Key !== undefined && typeof web3Key === "string") runtimeSmtpConfig.web3Key = web3Key.trim();
 
   console.log(`[SMTP CONFIG UPDATED] User: ${runtimeSmtpConfig.user}, Pass configured: ${Boolean(runtimeSmtpConfig.pass)}, Web3Key configured: ${Boolean(runtimeSmtpConfig.web3Key)}`);
@@ -227,7 +227,7 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
 
   // 1. SMTP Transporter (Gmail App Password)
   const smtpUser = runtimeSmtpConfig.user || process.env.SMTP_USER || "primevascularsupport@gmail.com";
-  const smtpPass = runtimeSmtpConfig.pass || process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
+  const smtpPass = (runtimeSmtpConfig.pass || process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "funloomgvkdowcec").replace(/\s+/g, "");
 
   if (smtpUser && smtpPass) {
     try {
