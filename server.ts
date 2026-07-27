@@ -266,75 +266,7 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
       logs.push(errMsg);
     }
   } else {
-    logs.push("Nodemailer SMTP skipped: No App Password set.");
-  }
-
-  // 2. Web3Forms fallback
-  const web3Key = runtimeSmtpConfig.web3Key || process.env.WEB3FORMS_ACCESS_KEY;
-  if (web3Key) {
-    try {
-      const resp = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          access_key: web3Key,
-          subject: subject,
-          from_name: "Prime Vascular Care Chatbot",
-          to_email: targetEmails.join(","),
-          name: patient.fullName || "Patient",
-          email: patient.email || "no-email@pvcdoc.com",
-          phone: patient.phone || "Not provided",
-          message: `New Patient Request:\nName: ${patient.fullName}\nPhone: ${patient.phone}\nEmail: ${patient.email}\nStatus: ${patient.patientType}\nSymptoms: ${patient.symptoms}\nInsurance: ${patient.insuranceProvider}\nPreferred Time: ${patient.preferredTime}`,
-        }),
-      });
-      const data = await resp.json();
-      console.log("[WEB3FORMS RESULT]", data);
-      if (data.success) {
-        return { sent: true, method: "web3forms", details: `Web3Forms API sent to ${targetEmails.join(", ")}` };
-      }
-      logs.push(`Web3Forms error: ${JSON.stringify(data)}`);
-    } catch (err: any) {
-      logs.push(`Web3Forms error: ${err?.message || err}`);
-    }
-  }
-
-  // 3. FormSubmit.co multi-target dispatch
-  try {
-    let anySent = false;
-    let formSubmitDetails = "";
-    for (const email of targetEmails) {
-      if (!email.includes("@")) continue;
-      const fsResp = await fetch(`https://formsubmit.co/ajax/${email.trim()}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
-        body: JSON.stringify({
-          _subject: subject,
-          _captcha: "false",
-          _template: "table",
-          Patient_Name: patient.fullName || "Not provided",
-          Phone: patient.phone || "Not provided",
-          Email: patient.email || "Not provided",
-          Patient_Status: patient.patientType || "New Patient",
-          Symptoms: patient.symptoms || "Vascular consultation",
-          Insurance: patient.insuranceProvider || "Not specified",
-          Preferred_Time: patient.preferredTime || "Flexible",
-        }),
-      });
-      const fsData = await fsResp.json();
-      console.log(`[FORMSUBMIT RESULT for ${email}]`, fsData);
-      formSubmitDetails += `${email}: ${fsData.message || JSON.stringify(fsData)}; `;
-      if (fsData.success === "true" || fsData.success === true || fsData.message) {
-        anySent = true;
-      }
-    }
-    if (anySent) {
-      return { sent: true, method: "formsubmit", details: formSubmitDetails };
-    }
-  } catch (err: any) {
-    logs.push(`FormSubmit error: ${err?.message || err}`);
+    logs.push("Nodemailer SMTP skipped: GMAIL_APP_PASSWORD / SMTP_PASS is not set.");
   }
 
   return { sent: false, method: "none", logs };

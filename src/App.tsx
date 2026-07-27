@@ -160,8 +160,9 @@ export default function App() {
     };
     setRequests((prev) => [newReq, ...prev]);
 
+    // Send appointment email via backend Express API endpoint directly to Gmail
     try {
-      await fetch('/api/send-appointment-email', {
+      const res = await fetch('/api/send-appointment-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -169,8 +170,14 @@ export default function App() {
           recipientEmail: 'primevascularsupport@gmail.com, seobee.pk@gmail.com, info@pvcdoc.com',
         }),
       });
+      if (res.ok) {
+        const data = await res.json();
+        console.log('Appointment notification email dispatched via Gmail SMTP:', data);
+      } else {
+        console.error('Failed to dispatch email via Gmail API:', await res.text());
+      }
     } catch (err) {
-      console.error('Email dispatch notification error:', err);
+      console.error('Backend email dispatch fetch error:', err);
     }
   };
 
