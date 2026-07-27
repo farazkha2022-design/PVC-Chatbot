@@ -336,7 +336,6 @@ app.post("/api/send-appointment-email", async (req, res) => {
     const targetEmailsList = [
       "primevascularsupport@gmail.com",
       "seobee.pk@gmail.com",
-      "farazkha.2022@gmail.com",
       "info@pvcdoc.com",
     ];
     if (recipientEmail && typeof recipientEmail === "string") {

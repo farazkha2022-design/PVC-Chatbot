@@ -75,7 +75,7 @@ export const CoordinatorDashboard: React.FC<CoordinatorDashboardProps> = ({
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#E13845] shrink-0" />
                 <span>
-                  <strong>Target Recipient Emails:</strong> primevascularsupport@gmail.com, farazkha.2022@gmail.com, seobee.pk@gmail.com, info@pvcdoc.com
+                  <strong>Target Recipient Emails:</strong> primevascularsupport@gmail.com, seobee.pk@gmail.com, info@pvcdoc.com
                 </span>
               </div>
               <span className="bg-[#E13845] text-white font-bold px-2.5 py-0.5 rounded text-[10px] uppercase shrink-0">
@@ -178,7 +178,7 @@ export const CoordinatorDashboard: React.FC<CoordinatorDashboardProps> = ({
             </div>
 
             <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg text-[11px] text-amber-900 leading-relaxed">
-              📌 <strong>Method C (FormSubmit 1-Click Activation):</strong> FormSubmit sends an activation email to <code>primevascularsupport@gmail.com</code> or <code>farazkha.2022@gmail.com</code> on the first submission. Open your Gmail inbox or Spam folder, find the email from <strong>FormSubmit</strong>, and click <strong>"Activate Form"</strong> once. Afterwards, all submissions reach your inbox instantly!
+              📌 <strong>Method C (FormSubmit 1-Click Activation):</strong> FormSubmit sends an activation email to <code>primevascularsupport@gmail.com</code> on the first submission. Open your Gmail inbox or Spam folder, find the email from <strong>FormSubmit</strong>, and click <strong>"Activate Form"</strong> once. Afterwards, all submissions reach your inbox instantly!
             </div>
           </div>
 

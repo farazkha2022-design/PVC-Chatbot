@@ -2,7 +2,7 @@ export const PRACTICE_INFO = {
   name: "Prime Vascular Care",
   tagline: "Expert Vascular & Endovascular Diagnostics and Limb Salvage Specialist Care",
   phone: "571-631-7488",
-  coordinatorEmail: "seobee.pk@gmail.com, farazkha.2022@gmail.com",
+  coordinatorEmail: "seobee.pk@gmail.com, info@pvcdoc.com",
   address: "Medical Plaza, Suite 300, Fair Oaks, VA",
   hours: {
     monThu: "9:00 am - 5:00 pm",

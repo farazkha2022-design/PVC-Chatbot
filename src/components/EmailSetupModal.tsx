@@ -73,7 +73,7 @@ export const EmailSetupModal: React.FC<EmailSetupModalProps> = ({ isOpen, onClos
               symptoms: 'Testing Web3Forms Instant Delivery Integration',
             },
           },
-          recipientEmail: 'primevascularsupport@gmail.com, farazkha.2022@gmail.com',
+          recipientEmail: 'primevascularsupport@gmail.com',
         }),
       });
       const data = await res.json();
@@ -118,7 +118,7 @@ export const EmailSetupModal: React.FC<EmailSetupModalProps> = ({ isOpen, onClos
             <Mail className="w-4 h-4 text-[#E13845] shrink-0" />
             <div>
               <strong>Target Receiver Emails:</strong>
-              <div className="text-[11px] text-gray-600">primevascularsupport@gmail.com, farazkha.2022@gmail.com</div>
+              <div className="text-[11px] text-gray-600">primevascularsupport@gmail.com</div>
             </div>
           </div>
 
