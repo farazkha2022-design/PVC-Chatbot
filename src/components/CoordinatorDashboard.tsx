@@ -83,22 +83,51 @@ export const CoordinatorDashboard: React.FC<CoordinatorDashboardProps> = ({
               </span>
             </div>
 
-            <div className="bg-white p-3 rounded-lg border border-rose-100 space-y-2">
-              <p className="font-bold text-gray-800 text-xs flex items-center gap-1.5">
-                ⚡ Option 1: Quick 1-Click FormSubmit Email Setup (No Password Needed)
-              </p>
+            <div className="bg-white p-3.5 rounded-lg border border-rose-100 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-gray-800 text-xs flex items-center gap-1.5">
+                  ⚡ Method A: Web3Forms Instant Delivery (Free Key)
+                </span>
+                <a
+                  href="https://web3forms.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[10px] text-rose-600 underline hover:text-rose-800 font-medium"
+                >
+                  Get Free Key in 30 Seconds ↗
+                </a>
+              </div>
               <p className="text-[11px] text-gray-600">
-                Check your inbox at <strong>primevascularsupport@gmail.com</strong> or <strong>farazkha.2022@gmail.com</strong> (or spam folder) for an email from <em>FormSubmit</em> titled <strong>"FormSubmit - Activate your form"</strong>. Click <strong>"Activate Form"</strong> once to activate direct email delivery!
+                Go to <strong>web3forms.com</strong>, enter <strong>primevascularsupport@gmail.com</strong> to get a free Access Key, then paste it here:
               </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Paste Web3Forms Access Key (e.g. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)"
+                  className="border border-gray-300 rounded px-3 py-1 text-xs flex-1 focus:outline-none focus:border-rose-500"
+                  onChange={(e) => {
+                    const web3Key = e.target.value.trim();
+                    if (web3Key.length >= 10) {
+                      fetch('/api/smtp-config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ user: 'primevascularsupport@gmail.com', web3Key }),
+                      });
+                    }
+                  }}
+                />
+              </div>
             </div>
 
-            <div className="bg-slate-900 text-white p-3.5 rounded-lg space-y-2.5">
+            <div className="bg-slate-900 text-white p-4 rounded-xl space-y-3 shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-rose-300">🔑 Option 2: Gmail App Password (Direct Nodemailer SMTP)</span>
-                <span className="text-[10px] text-gray-400">Recommended for instant delivery</span>
+                <span className="font-bold text-xs text-rose-300">🔑 Method B: Gmail App Password (Direct Nodemailer SMTP)</span>
+                <span className="text-[10px] bg-rose-950 text-rose-300 px-2 py-0.5 rounded border border-rose-800">
+                  Direct SMTP
+                </span>
               </div>
-              <p className="text-[11px] text-gray-300">
-                If you have a 16-character Gmail App Password from Google Account Security, enter it below for instant direct email dispatch:
+              <p className="text-[11px] text-gray-300 leading-relaxed">
+                If you created a 16-character <strong>App Password</strong> in Google Account Security for <code>primevascularsupport@gmail.com</code>, enter it below to send direct emails:
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
@@ -106,7 +135,7 @@ export const CoordinatorDashboard: React.FC<CoordinatorDashboardProps> = ({
                   placeholder="Paste 16-character Gmail App Password (e.g. xxxx xxxx xxxx xxxx)"
                   className="bg-slate-800 text-white border border-slate-700 rounded px-3 py-1.5 text-xs flex-1 focus:outline-none focus:border-rose-400 placeholder-gray-500"
                   onChange={(e) => {
-                    const pass = e.target.value;
+                    const pass = e.target.value.trim();
                     if (pass.length >= 8) {
                       fetch('/api/smtp-config', {
                         method: 'POST',
@@ -124,28 +153,32 @@ export const CoordinatorDashboard: React.FC<CoordinatorDashboardProps> = ({
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                           appointment: {
-                            id: 'TEST-REQ',
+                            id: 'TEST-REQ-' + Date.now().toString().slice(-4),
                             patient: {
-                              fullName: 'Test Patient',
+                              fullName: 'Live Test Patient',
                               phone: '571-631-7488',
                               email: 'primevascularsupport@gmail.com',
                               patientType: 'Test Submission',
-                              symptoms: 'Vascular Consultation Test',
+                              symptoms: 'Vascular Consultation Test Request',
                             },
                           },
                         }),
                       });
                       const data = await res.json();
-                      alert(`Test Dispatch Result:\n\nEmail Sent: ${data.emailSent}\nMethod: ${data.dispatchMethod}\nMessage: ${data.message}`);
+                      alert(`🚀 Test Email Dispatch Executed!\n\nStatus: ${data.emailSent ? 'SUCCESS' : 'FAILED / PENDING'}\nMethod Used: ${data.dispatchMethod}\nMessage: ${data.message}`);
                     } catch (err: any) {
-                      alert('Test email failed: ' + err.message);
+                      alert('Test email error: ' + err.message);
                     }
                   }}
-                  className="bg-[#E13845] hover:bg-rose-700 text-white font-semibold text-xs px-3 py-1.5 rounded transition shrink-0"
+                  className="bg-[#E13845] hover:bg-rose-700 text-white font-semibold text-xs px-4 py-2 rounded-lg transition shrink-0 flex items-center justify-center gap-1.5 shadow"
                 >
                   🚀 Test Send Email Now
                 </button>
               </div>
+            </div>
+
+            <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg text-[11px] text-amber-900 leading-relaxed">
+              📌 <strong>Method C (FormSubmit 1-Click Activation):</strong> FormSubmit sends an activation email to <code>primevascularsupport@gmail.com</code> or <code>farazkha.2022@gmail.com</code> on the first submission. Open your Gmail inbox or Spam folder, find the email from <strong>FormSubmit</strong>, and click <strong>"Activate Form"</strong> once. Afterwards, all submissions reach your inbox instantly!
             </div>
           </div>
 

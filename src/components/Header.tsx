@@ -1,5 +1,5 @@
 import React from 'react';
-import { HeartPulse, Clock, ShieldCheck, ClipboardList, Info, Code, MessageSquare } from 'lucide-react';
+import { HeartPulse, Clock, ShieldCheck, ClipboardList, Info, Code, MessageSquare, Key } from 'lucide-react';
 import { PrimeLogo } from './PrimeLogo';
 
 interface HeaderProps {
@@ -7,6 +7,7 @@ interface HeaderProps {
   onOpenInfo: () => void;
   onOpenDashboard: () => void;
   onOpenEmbedCode: () => void;
+  onOpenEmailSetup: () => void;
   isWidgetMode: boolean;
   onToggleWidgetMode: () => void;
   widgetPosition: 'bottom-left' | 'bottom-right';
@@ -19,6 +20,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenInfo,
   onOpenDashboard,
   onOpenEmbedCode,
+  onOpenEmailSetup,
   isWidgetMode,
   onToggleWidgetMode,
   widgetPosition,
@@ -34,6 +36,15 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="sm:hidden font-bold">PRIME VASCULAR CARE</span>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={onOpenEmailSetup}
+              className="bg-amber-400 hover:bg-amber-300 text-slate-900 px-2.5 py-0.5 rounded text-[11px] font-bold transition flex items-center gap-1 shadow-xs"
+              title="Paste Web3Forms Access Key for instant email delivery"
+            >
+              <Key className="w-3 h-3 text-slate-900" />
+              <span>🔑 Paste Email Key</span>
+            </button>
+
             <button
               onClick={onToggleWidgetMode}
               className="bg-white/20 hover:bg-white/30 text-white px-2.5 py-0.5 rounded text-[11px] transition flex items-center gap-1 font-medium"
@@ -98,6 +109,15 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
+          <button
+            onClick={onOpenEmailSetup}
+            className="p-2 bg-amber-100 text-slate-900 hover:bg-amber-200 rounded-lg text-xs font-bold transition flex items-center gap-1.5 border border-amber-300"
+            title="Paste Web3Forms Access Key"
+          >
+            <Key className="w-4 h-4 text-amber-700" />
+            <span className="hidden sm:inline">Email Key</span>
+          </button>
+
           <button
             onClick={onOpenEmbedCode}
             className="p-2 bg-rose-50 text-[#E13845] hover:bg-rose-100 rounded-lg text-xs font-bold transition flex items-center gap-1.5 border border-rose-200"

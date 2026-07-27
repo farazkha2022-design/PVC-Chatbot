@@ -6,6 +6,7 @@ import { PatientSummaryDrawer } from './components/PatientSummaryDrawer';
 import { PracticeInfoModal } from './components/PracticeInfoModal';
 import { CoordinatorDashboard } from './components/CoordinatorDashboard';
 import { EmbedCodeModal } from './components/EmbedCodeModal';
+import { EmailSetupModal } from './components/EmailSetupModal';
 import { FloatingWidgetLauncher } from './components/FloatingWidgetLauncher';
 import {
   ChatMessageItem,
@@ -46,6 +47,7 @@ export default function App() {
   const [isInfoOpen, setIsInfoOpen] = useState<boolean>(false);
   const [isDashboardOpen, setIsDashboardOpen] = useState<boolean>(false);
   const [isEmbedCodeOpen, setIsEmbedCodeOpen] = useState<boolean>(false);
+  const [isEmailSetupOpen, setIsEmailSetupOpen] = useState<boolean>(false);
 
   // Appointment Requests stored for Coordinator View (persisted in localStorage)
   const [requests, setRequests] = useState<AppointmentRequest[]>(() => {
@@ -164,7 +166,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           appointment: newReq,
-          recipientEmail: 'seobee.pk@gmail.com, farazkha.2022@gmail.com, info@pvcdoc.com',
+          recipientEmail: 'primevascularsupport@gmail.com, farazkha.2022@gmail.com, seobee.pk@gmail.com, info@pvcdoc.com',
         }),
       });
     } catch (err) {
@@ -445,7 +447,7 @@ export default function App() {
   };
 
   return (
-    <div className="h-full w-full bg-transparent flex flex-col font-sans text-gray-800 antialiased selection:bg-rose-200 relative overflow-hidden">
+    <div className="h-full w-full bg-slate-900/5 flex flex-col font-sans text-gray-800 antialiased selection:bg-rose-200 relative overflow-hidden">
       {/* Floating Chatbot Launcher & Popup Window at Bottom Right */}
       <div className="flex-1 relative flex flex-col items-end justify-end p-0 bg-transparent">
         <FloatingWidgetLauncher
@@ -459,7 +461,7 @@ export default function App() {
           onButtonClick={(val) => handleUserAction(val, true)}
           onOpenEmbedModal={() => setIsEmbedCodeOpen(true)}
           chatEndRef={chatEndRef}
-          position="bottom-right"
+          position={widgetPosition}
         />
       </div>
 
@@ -489,6 +491,12 @@ export default function App() {
         isOpen={isEmbedCodeOpen}
         onClose={() => setIsEmbedCodeOpen(false)}
         appUrl={window.location.origin}
+      />
+
+      {/* Web3Forms / Email Access Key Modal */}
+      <EmailSetupModal
+        isOpen={isEmailSetupOpen}
+        onClose={() => setIsEmailSetupOpen(false)}
       />
     </div>
   );
