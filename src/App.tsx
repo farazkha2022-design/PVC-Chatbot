@@ -447,7 +447,7 @@ export default function App() {
   };
 
   return (
-    <div className="h-full w-full bg-slate-900/5 flex flex-col font-sans text-gray-800 antialiased selection:bg-rose-200 relative overflow-hidden">
+    <div className="h-full w-full bg-transparent flex flex-col font-sans text-gray-800 antialiased selection:bg-rose-200 relative overflow-hidden">
       {/* Floating Chatbot Launcher & Popup Window at Bottom Right */}
       <div className="flex-1 relative flex flex-col items-end justify-end p-0 bg-transparent">
         <FloatingWidgetLauncher
