@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MessageSquare, X, Minus, Maximize2, Minimize2, ShieldCheck, Phone, Code, Sparkles } from 'lucide-react';
 import { PrimeLogo } from './PrimeLogo';
+import { PvcAvatar } from './PvcAvatar';
 import { ChatMessage } from './ChatMessage';
 import { ChatInput } from './ChatInput';
 import { ChatMessageItem } from '../types';
@@ -53,12 +54,7 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
           {/* Widget Header Bar */}
           <div className="bg-[#0B132B] text-white p-3.5 flex items-center justify-between border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="relative shrink-0">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0B132B] to-[#1E6091] flex items-center justify-center text-white font-extrabold text-[10px] ring-2 ring-rose-400">
-                  PVC
-                </div>
-                <span className="absolute bottom-0 right-0 w-2 h-2 bg-emerald-500 border border-white rounded-full"></span>
-              </div>
+              <PvcAvatar size="sm" showOnlineDot={true} />
               <div>
                 <div className="flex items-center gap-1">
                   <h3 className="text-xs font-bold leading-tight">Prime Vascular Care</h3>
@@ -137,13 +133,7 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
         className="pointer-events-auto bg-[#0B132B] hover:bg-[#121c3b] text-white px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full border-2 border-[#E13845] transition-all transform hover:scale-102 active:scale-95 flex items-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0"
         title="Open Prime Vascular Care Chatbot"
       >
-        <div className="relative shrink-0">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#E13845] flex items-center justify-center text-white font-black text-xs">
-            PVC
-          </div>
-          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[#0B132B] rounded-full animate-ping"></span>
-          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-[#0B132B] rounded-full"></span>
-        </div>
+        <PvcAvatar size="sm" showOnlineDot={true} />
 
         <div className="text-left shrink-0">
           <p className="text-xs font-extrabold text-white leading-tight flex items-center gap-1">

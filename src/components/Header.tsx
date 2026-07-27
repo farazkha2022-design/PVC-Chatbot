@@ -1,6 +1,7 @@
 import React from 'react';
 import { HeartPulse, Clock, ShieldCheck, ClipboardList, Info, Code, MessageSquare, Key } from 'lucide-react';
 import { PrimeLogo } from './PrimeLogo';
+import { PvcAvatar } from './PvcAvatar';
 
 interface HeaderProps {
   onOpenSummary: () => void;
@@ -84,12 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Assistant & Practice Info */}
           <div className="flex items-center gap-2.5 pl-3 sm:pl-4 border-l border-gray-200">
-            <div className="relative shrink-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-[#0B132B] to-[#1E6091] flex items-center justify-center text-white font-extrabold text-[11px] sm:text-xs tracking-tight shadow-xs ring-2 ring-rose-100">
-                PVC
-              </div>
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
-            </div>
+            <PvcAvatar size="md" showOnlineDot={true} />
             <div>
               <div className="flex items-center gap-1">
                 <h1 className="text-xs sm:text-sm font-extrabold text-gray-900 leading-tight">

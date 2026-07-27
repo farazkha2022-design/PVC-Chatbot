@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { AlertCircle, User, Bot, CheckCircle2 } from 'lucide-react';
 import { ChatMessageItem } from '../types';
+import { PvcAvatar } from './PvcAvatar';
 
 interface ChatMessageProps {
   message: ChatMessageItem;
@@ -30,8 +31,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     >
       {/* Avatar for Bot */}
       {isBot && (
-        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0B132B] to-[#1E6091] text-white flex items-center justify-center shrink-0 text-[10px] font-extrabold mt-1 ring-1 ring-rose-200">
-          PVC
+        <div className="mt-1">
+          <PvcAvatar size="xs" />
         </div>
       )}
 
