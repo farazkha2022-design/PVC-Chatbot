@@ -23,6 +23,18 @@ export default async function handler(req: any, res: any) {
     'info@pvcdoc.com',
   ];
 
+  // 1. Read custom notification emails from environment variables
+  const envNotificationEmail = process.env.NOTIFICATION_EMAIL || process.env.RECIPIENT_EMAIL || process.env.NOTIFICATION_EMAILS;
+  if (envNotificationEmail) {
+    envNotificationEmail.split(',').forEach((e) => {
+      const trimmed = e.trim();
+      if (trimmed && !targetEmails.includes(trimmed)) {
+        targetEmails.unshift(trimmed);
+      }
+    });
+  }
+
+  // 2. Read custom recipient email from request body
   if (recipientEmail && typeof recipientEmail === 'string') {
     recipientEmail.split(',').forEach((e) => {
       const trimmed = e.trim();
@@ -70,39 +82,115 @@ export default async function handler(req: any, res: any) {
             <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.preferredTime || 'Flexible'}</td>
           </tr>
         </table>
+        <p style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 20px;">
+          Sent to: ${targetEmails.join(', ')}
+        </p>
       </div>
     </div>
   `;
 
-  // Direct Gmail Nodemailer SMTP
+  const logs: string[] = [];
+
+  // METHOD 1: Resend API (HTTP API - Best for Vercel, no SMTP blocks)
+  const resendApiKey = process.env.RESEND_API_KEY;
+  if (resendApiKey && resendApiKey.trim()) {
+    try {
+      const resendResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${resendApiKey.trim()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || 'Prime Vascular Care <onboarding@resend.dev>',
+          to: targetEmails,
+          subject,
+          html: htmlContent,
+        }),
+      });
+      const data = await resendResponse.json();
+      if (resendResponse.ok) {
+        console.log('[RESEND API SUCCESS] Email dispatched via Resend API');
+        return res.status(200).json({ success: true, sent: true, method: 'resend_api', data });
+      } else {
+        logs.push(`Resend API error: ${JSON.stringify(data)}`);
+      }
+    } catch (rErr: any) {
+      logs.push(`Resend API failed: ${rErr?.message || rErr}`);
+    }
+  }
+
+  // METHOD 2: Web3Forms API (HTTP API - Free & Instant)
+  const web3Key = process.env.WEB3FORMS_ACCESS_KEY;
+  if (web3Key && web3Key.trim()) {
+    try {
+      const web3Res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: web3Key.trim(),
+          subject,
+          from_name: 'Prime Vascular Care Assistant',
+          email: targetEmails[0],
+          message: `New Patient Appointment Request:\nName: ${patient.fullName || 'Not provided'}\nPhone: ${patient.phone || 'Not provided'}\nEmail: ${patient.email || 'Not provided'}\nSymptoms: ${patient.symptoms || 'Vascular consultation'}\nInsurance: ${patient.insuranceProvider || 'Not specified'}\nPreferred Time: ${patient.preferredTime || 'Flexible'}\nTarget Recipients: ${targetEmails.join(', ')}`,
+        }),
+      });
+      const web3Data = await web3Res.json();
+      if (web3Data.success) {
+        console.log('[WEB3FORMS SUCCESS] Dispatched via Web3Forms API');
+        return res.status(200).json({ success: true, sent: true, method: 'web3forms' });
+      } else {
+        logs.push(`Web3Forms error: ${web3Data.message}`);
+      }
+    } catch (wErr: any) {
+      logs.push(`Web3Forms API failed: ${wErr?.message || wErr}`);
+    }
+  }
+
+  // METHOD 3: Nodemailer Direct SMTP (Gmail)
   const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER || 'primevascularsupport@gmail.com';
-  const smtpPass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || 'funloomgvkdowcec').replace(/\s+/g, '');
+  const rawPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || 'funloomgvkdowcec';
+  const smtpPass = rawPass ? rawPass.replace(/\s+/g, '') : '';
 
-  if (!smtpPass) {
-    return res.status(500).json({
-      error: 'Gmail App Password is not configured. Please set GMAIL_APP_PASSWORD in Vercel Environment Variables.',
-    });
+  if (smtpUser && smtpPass) {
+    try {
+      const transporter = nodemailer.createTransport(
+        process.env.SMTP_HOST && !process.env.SMTP_HOST.includes('gmail.com')
+          ? {
+              host: process.env.SMTP_HOST,
+              port: parseInt(process.env.SMTP_PORT || '587'),
+              secure: process.env.SMTP_SECURE === 'true',
+              auth: { user: smtpUser, pass: smtpPass },
+            }
+          : {
+              service: 'gmail',
+              auth: { user: smtpUser, pass: smtpPass },
+            }
+      );
+
+      await transporter.sendMail({
+        from: `"Prime Vascular Care" <${smtpUser}>`,
+        to: targetEmails.join(', '),
+        subject,
+        html: htmlContent,
+      });
+
+      console.log(`[GMAIL SMTP SUCCESS] Direct email sent to ${targetEmails.join(', ')}`);
+      return res.status(200).json({ success: true, sent: true, method: 'direct_gmail_smtp' });
+    } catch (err: any) {
+      const errMsg = `Nodemailer SMTP Error: ${err?.message || err}`;
+      console.error(errMsg);
+      logs.push(errMsg);
+    }
+  } else {
+    logs.push('Nodemailer SMTP skipped: SMTP_PASS or GMAIL_APP_PASSWORD is not set.');
   }
 
-  try {
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: parseInt(process.env.SMTP_PORT || '587'),
-      secure: false,
-      auth: { user: smtpUser, pass: smtpPass },
-    });
-
-    await transporter.sendMail({
-      from: `"Prime Vascular Care" <${smtpUser}>`,
-      to: targetEmails.join(', '),
-      subject,
-      html: htmlContent,
-    });
-
-    console.log(`[GMAIL SMTP SUCCESS] Direct email sent to ${targetEmails.join(', ')}`);
-    return res.status(200).json({ success: true, sent: true, method: 'direct_gmail_smtp' });
-  } catch (err: any) {
-    console.error('Direct Gmail SMTP Error:', err);
-    return res.status(500).json({ error: err?.message || 'Failed to send direct Gmail email' });
-  }
+  // If all methods failed
+  return res.status(500).json({
+    error: 'Email notification could not be dispatched via Gmail SMTP.',
+    logs,
+    hint: 'Important for Gmail: You MUST use a 16-character Google App Password (not your regular Gmail password) set as GMAIL_APP_PASSWORD or SMTP_PASS in Vercel Environment Variables. Generate one at https://myaccount.google.com/apppasswords after turning on 2-Step Verification.',
+  });
 }
+

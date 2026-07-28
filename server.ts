@@ -189,6 +189,18 @@ app.get("/api/smtp-config", (req, res) => {
 // Helper to send real emails via SMTP or Web3Forms
 async function sendEmailNotification(targetEmails: string[], appointment: any) {
   const patient = appointment?.patient || {};
+  
+  // Read NOTIFICATION_EMAIL env var
+  const envNotificationEmail = process.env.NOTIFICATION_EMAIL || process.env.RECIPIENT_EMAIL || process.env.NOTIFICATION_EMAILS;
+  if (envNotificationEmail) {
+    envNotificationEmail.split(",").forEach((e) => {
+      const trimmed = e.trim();
+      if (trimmed && !targetEmails.includes(trimmed)) {
+        targetEmails.unshift(trimmed);
+      }
+    });
+  }
+
   const subject = `🚨 NEW APPOINTMENT REQUEST: ${patient.fullName || "Patient"} (${patient.phone || "No phone"}) - Prime Vascular Care`;
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f8fafc; color: #1e293b;">
@@ -228,7 +240,7 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
         </table>
 
         <p style="font-size: 12px; color: #94a3b8; text-align: center; margin-top: 30px;">
-          Prime Vascular Care Medical Assistant Notification System
+          Prime Vascular Care Medical Assistant Notification System | Sent to: ${targetEmails.join(", ")}
         </p>
       </div>
     </div>
@@ -236,21 +248,81 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
 
   const logs: string[] = [];
 
-  // 1. SMTP Transporter (Gmail App Password)
-  const smtpUser = runtimeSmtpConfig.user || process.env.SMTP_USER || "primevascularsupport@gmail.com";
+  // 1. Resend API (HTTP API - Best for Vercel/Cloud, no SMTP blocking)
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey && resendKey.trim()) {
+    try {
+      const resendRes = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${resendKey.trim()}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || "Prime Vascular Care <onboarding@resend.dev>",
+          to: targetEmails,
+          subject,
+          html: htmlContent,
+        }),
+      });
+      const resendData = await resendRes.json();
+      if (resendRes.ok) {
+        console.log(`[RESEND SUCCESS] Sent notification email via Resend API`);
+        return { sent: true, method: "resend_api", details: "Dispatched via Resend API" };
+      } else {
+        logs.push(`Resend error: ${JSON.stringify(resendData)}`);
+      }
+    } catch (rErr: any) {
+      logs.push(`Resend API failed: ${rErr?.message || rErr}`);
+    }
+  }
+
+  // 2. Web3Forms API Fallback (HTTP API - Free & Instant)
+  const web3Key = runtimeSmtpConfig.web3Key || process.env.WEB3FORMS_ACCESS_KEY;
+  if (web3Key && web3Key.trim()) {
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: web3Key.trim(),
+          subject,
+          from_name: "Prime Vascular Care Assistant",
+          email: targetEmails[0],
+          message: `New Patient Appointment Request:\nName: ${patient.fullName || "Not provided"}\nPhone: ${patient.phone || "Not provided"}\nEmail: ${patient.email || "Not provided"}\nSymptoms: ${patient.symptoms || "Vascular consultation"}\nInsurance: ${patient.insuranceProvider || "Not specified"}\nPreferred Time: ${patient.preferredTime || "Flexible"}\nTarget Emails: ${targetEmails.join(", ")}`,
+        }),
+      });
+      const data = await response.json();
+      if (data.success) {
+        console.log(`[WEB3FORMS SUCCESS] Dispatched via Web3Forms API fallback`);
+        return { sent: true, method: "web3forms", details: "Dispatched via Web3Forms API fallback" };
+      } else {
+        logs.push(`Web3Forms error: ${data.message}`);
+      }
+    } catch (w3Err: any) {
+      logs.push(`Web3Forms API request failed: ${w3Err?.message || w3Err}`);
+    }
+  }
+
+  // 3. SMTP Transporter (Gmail App Password)
+  const smtpUser = runtimeSmtpConfig.user || process.env.SMTP_USER || process.env.GMAIL_USER || "primevascularsupport@gmail.com";
   const smtpPass = (runtimeSmtpConfig.pass || process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "funloomgvkdowcec").replace(/\s+/g, "");
 
   if (smtpUser && smtpPass) {
     try {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST || "smtp.gmail.com",
-        port: parseInt(process.env.SMTP_PORT || "587"),
-        secure: false,
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      });
+      const transporter = nodemailer.createTransport(
+        process.env.SMTP_HOST && !process.env.SMTP_HOST.includes("gmail.com")
+          ? {
+              host: process.env.SMTP_HOST,
+              port: parseInt(process.env.SMTP_PORT || "587"),
+              secure: process.env.SMTP_SECURE === "true",
+              auth: { user: smtpUser, pass: smtpPass },
+            }
+          : {
+              service: "gmail",
+              auth: { user: smtpUser, pass: smtpPass },
+            }
+      );
 
       await transporter.sendMail({
         from: `"Prime Vascular Care" <${smtpUser}>`,
