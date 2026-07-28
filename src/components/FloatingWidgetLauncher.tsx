@@ -122,6 +122,7 @@ export const FloatingWidgetLauncher: React.FC<FloatingWidgetLauncherProps> = ({
               soundEnabled={soundEnabled}
               onToggleSound={onToggleSound}
               onAskQuestionClick={onAskQuestionClick}
+              autoFocusTrigger={messages.length}
             />
           </div>
         </div>

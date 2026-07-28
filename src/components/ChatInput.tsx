@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Send, RotateCcw, HelpCircle } from 'lucide-react';
 
 interface ChatInputProps {
@@ -8,6 +8,7 @@ interface ChatInputProps {
   soundEnabled: boolean;
   onToggleSound: () => void;
   onAskQuestionClick: () => void;
+  autoFocusTrigger?: number | string | boolean;
 }
 
 export const ChatInput: React.FC<ChatInputProps> = ({
@@ -17,14 +18,29 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   soundEnabled,
   onToggleSound,
   onAskQuestionClick,
+  autoFocusTrigger,
 }) => {
   const [inputText, setInputText] = useState('');
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Auto focus input box whenever bot finishes typing or when messages update
+  useEffect(() => {
+    if (!isTyping) {
+      const timer = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isTyping, autoFocusTrigger]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim() || isTyping) return;
     onSendMessage(inputText.trim());
     setInputText('');
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 50);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -32,6 +48,13 @@ export const ChatInput: React.FC<ChatInputProps> = ({
       e.preventDefault();
       handleSubmit(e);
     }
+  };
+
+  const handleAskClick = () => {
+    onAskQuestionClick();
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
   };
 
   return (
@@ -42,8 +65,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
             <button
               type="button"
-              onClick={onAskQuestionClick}
-              className="shrink-0 px-3 py-1 rounded-full bg-rose-50 text-[#E13845] font-medium border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1"
+              onClick={handleAskClick}
+              className="shrink-0 px-3 py-1 rounded-full bg-rose-50 text-[#E13845] font-medium border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1 cursor-pointer"
             >
               <HelpCircle className="w-3 h-3 text-[#E13845]" />
               <span>Ask PVC Assistant a Question</span>
@@ -54,7 +77,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="p-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-xs transition flex items-center gap-1"
+              className="p-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-xs transition flex items-center gap-1 cursor-pointer"
               title="Restart Conversation"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -66,6 +89,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         {/* Form Input */}
         <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
           <textarea
+            ref={inputRef}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             onKeyDown={handleKeyDown}
