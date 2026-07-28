@@ -46,6 +46,14 @@ export default async function handler(req: any, res: any) {
 
   const subject = `🚨 NEW APPOINTMENT REQUEST: ${patient.fullName || 'Patient'} (${patient.phone || 'No phone'}) - Prime Vascular Care`;
 
+  const userQuery = patient.reason || patient.symptoms || 'General Consultation Request';
+  const emailRow = (patient.email && patient.email.trim() && patient.email !== 'Not provided')
+    ? `<tr style="background: #ffffff;">
+        <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Email Address:</td>
+        <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.email}</td>
+      </tr>`
+    : '';
+
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f8fafc; color: #1e293b;">
       <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0;">
@@ -61,25 +69,14 @@ export default async function handler(req: any, res: any) {
             <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Phone Number:</td>
             <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;"><a href="tel:${patient.phone}" style="color: #e13845; font-weight: bold;">${patient.phone || 'Not provided'}</a></td>
           </tr>
+          ${emailRow}
           <tr style="background: #f1f5f9;">
-            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Email Address:</td>
-            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.email || 'Not provided'}</td>
-          </tr>
-          <tr>
             <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Patient Status:</td>
-            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.patientType || 'New Patient'}</td>
-          </tr>
-          <tr style="background: #f1f5f9;">
-            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Main Concern / Symptoms:</td>
-            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.symptoms || 'Vascular Consultation'}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.patientType || (patient.type === 'existing' ? 'Existing Patient' : 'New Patient')}</td>
           </tr>
           <tr>
-            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Insurance Provider:</td>
-            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.insuranceProvider || 'Not specified'}</td>
-          </tr>
-          <tr style="background: #f1f5f9;">
-            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Preferred Time:</td>
-            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.preferredTime || 'Flexible'}</td>
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Patient Query / Requirement:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1; color: #0f172a; font-weight: 500;">${userQuery}</td>
           </tr>
         </table>
         <p style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 20px;">

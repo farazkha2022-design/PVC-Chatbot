@@ -224,23 +224,16 @@ export default function App() {
       return;
     }
 
-    // Process State Machine: Patient Type -> Name -> Phone -> Email -> English Confirmation & Reach-out Notice
+    // Process State Machine: Patient Type -> Name -> Query -> Phone -> Confirmation
     switch (currentStep) {
       case 'ASK_PATIENT_TYPE': {
-        if (actionValue === 'NEW') {
-          setPatient((p) => ({ ...p, type: 'new' }));
+        if (actionValue === 'NEW' || actionValue === 'EXISTING') {
+          const patientType = actionValue === 'NEW' ? 'new' : 'existing';
+          setPatient((p) => ({ ...p, type: patientType }));
           setCurrentStep('NP_FULL_NAME');
           await addBotMessages([
             {
-              text: 'Thank you for choosing Prime Vascular Care. May I have your full name?',
-            },
-          ]);
-        } else if (actionValue === 'EXISTING') {
-          setPatient((p) => ({ ...p, type: 'existing' }));
-          setCurrentStep('NP_FULL_NAME');
-          await addBotMessages([
-            {
-              text: "Thank you for letting me know you're an existing patient. May I have your full name?",
+              text: 'Thank you for choosing Prime Vascular Care. May I please have your full name?',
             },
           ]);
         } else if (actionValue === 'ASK_QUESTION') {
@@ -267,10 +260,22 @@ export default function App() {
         }
 
         setPatient((p) => ({ ...p, fullName: name }));
+        setCurrentStep('NP_QUERY');
+        await addBotMessages([
+          {
+            text: 'How can I help you today?',
+          },
+        ]);
+        break;
+      }
+
+      case 'NP_QUERY': {
+        const queryText = actionValue.trim();
+        setPatient((p) => ({ ...p, reason: queryText, symptoms: queryText }));
         setCurrentStep('NP_PHONE');
         await addBotMessages([
           {
-            text: `Thank you, ${name}. What is your phone number?`,
+            text: 'Could you please share your best contact phone number so our clinical specialist can get in touch with you?',
           },
         ]);
         break;
@@ -282,47 +287,22 @@ export default function App() {
         if (digits.length < 7 || digits.length > 15) {
           await addBotMessages([
             {
-              text: 'Please enter a valid phone number with digits (e.g., 571-631-7488 or 10 digits) so our coordinator can reach you.',
+              text: 'Please enter a valid phone number (e.g., 571-631-7488 or 10 digits) so our team can contact you.',
             },
           ]);
           break;
         }
 
-        setPatient((p) => ({ ...p, phone }));
-        setCurrentStep('NP_EMAIL');
-        await addBotMessages([
-          {
-            text: 'Thank you! What is your email address?',
-          },
-        ]);
-        break;
-      }
-
-      case 'NP_EMAIL': {
-        const email = actionValue.trim();
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-          await addBotMessages([
-            {
-              text: 'Please enter a valid email address (e.g., patient@example.com).',
-            },
-          ]);
-          break;
-        }
-
-        const updated = { ...patient, email };
+        const updated = { ...patient, phone };
         setPatient(updated);
         setCurrentStep('NP_CONFIRMATION');
 
-        // Send email dispatch & save to coordinator database
+        // Send email notification to all 3 coordinator emails & save request
         finalizeAppointmentRequest(updated);
 
         await addBotMessages([
           {
-            text: `Thank you, ${updated.fullName || 'there'}! Your information has been saved successfully.`,
-          },
-          {
-            text: `✅ Your request details (Name: ${updated.fullName}, Phone: ${updated.phone}, Email: ${updated.email}) have been submitted and sent directly to info@pvcdoc.com.\n\n📞 Our patient coordinator team at Prime Vascular Care will reach out directly to your phone number (${updated.phone}) shortly!`,
+            text: `Thank you, ${updated.fullName || 'there'}. Your request has been sent directly to our patient coordinator or clinical specialist. A member of our team will get in touch with you as soon as possible.`,
           },
           {
             text: 'Is there anything else I can assist you with today?',
