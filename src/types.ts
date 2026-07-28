@@ -5,6 +5,7 @@ export type FlowStep =
   | 'ASK_PATIENT_TYPE'
   // New Patient Flow Steps
   | 'NP_FULL_NAME'
+  | 'NP_QUERY'
   | 'NP_PHONE'
   | 'NP_CONSENT'
   | 'NP_EMAIL'

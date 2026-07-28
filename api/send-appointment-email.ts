@@ -18,9 +18,9 @@ export default async function handler(req: any, res: any) {
   const patient = appointment?.patient || {};
 
   const targetEmails = [
-    'primevascularsupport@gmail.com',
     'seobee.pk@gmail.com',
     'info@pvcdoc.com',
+    'primevascularsupport@gmail.com',
   ];
 
   if (recipientEmail && typeof recipientEmail === 'string') {
@@ -55,11 +55,11 @@ export default async function handler(req: any, res: any) {
           </tr>
           <tr>
             <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Patient Status:</td>
-            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.patientType || 'New Patient'}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.type === 'new' ? 'New Patient' : patient.type === 'existing' ? 'Existing Patient' : (patient.patientType || 'New Patient')}</td>
           </tr>
           <tr style="background: #f1f5f9;">
-            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Main Concern / Symptoms:</td>
-            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.symptoms || 'Vascular Consultation'}</td>
+            <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Query / Requirement:</td>
+            <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;">${patient.reason || patient.symptoms || 'Vascular Consultation'}</td>
           </tr>
           <tr>
             <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Insurance Provider:</td>
@@ -78,31 +78,131 @@ export default async function handler(req: any, res: any) {
   const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER || 'primevascularsupport@gmail.com';
   const smtpPass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || 'funloomgvkdowcec').replace(/\s+/g, '');
 
-  if (!smtpPass) {
-    return res.status(500).json({
-      error: 'Gmail App Password is not configured. Please set GMAIL_APP_PASSWORD in Vercel Environment Variables.',
-    });
+  let sentCount = 0;
+  const sentTo: string[] = [];
+
+  if (smtpUser && smtpPass) {
+    // Attempt 1: Service Gmail
+    try {
+      const gmailTransporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: smtpUser, pass: smtpPass },
+        tls: { rejectUnauthorized: false },
+      });
+
+      for (const targetEmail of targetEmails) {
+        if (!targetEmail || !targetEmail.includes('@')) continue;
+        try {
+          await gmailTransporter.sendMail({
+            from: `"Prime Vascular Care" <${smtpUser}>`,
+            to: targetEmail.trim(),
+            subject,
+            html: htmlContent,
+          });
+          console.log(`[GMAIL SERVICE SUCCESS] Direct email sent to ${targetEmail}`);
+          sentCount++;
+          sentTo.push(targetEmail);
+        } catch (indErr: any) {
+          console.error(`Gmail service error for ${targetEmail}:`, indErr?.message || indErr);
+        }
+      }
+
+      if (sentCount > 0) {
+        return res.status(200).json({ success: true, sent: true, method: 'direct_gmail_service', sentTo });
+      }
+    } catch (errGmail: any) {
+      console.warn('Gmail service error:', errGmail?.message || errGmail);
+    }
+
+    // Attempt 2: Port 465 SSL
+    try {
+      const transporter465 = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
+        auth: { user: smtpUser, pass: smtpPass },
+        tls: { rejectUnauthorized: false },
+      });
+
+      for (const targetEmail of targetEmails) {
+        if (!targetEmail || !targetEmail.includes('@') || sentTo.includes(targetEmail)) continue;
+        try {
+          await transporter465.sendMail({
+            from: `"Prime Vascular Care" <${smtpUser}>`,
+            to: targetEmail.trim(),
+            subject,
+            html: htmlContent,
+          });
+          console.log(`[GMAIL SMTP 465 SUCCESS] Direct email sent to ${targetEmail}`);
+          sentCount++;
+          sentTo.push(targetEmail);
+        } catch (indErr: any) {
+          console.error(`Gmail SMTP 465 error for ${targetEmail}:`, indErr?.message || indErr);
+        }
+      }
+
+      if (sentCount > 0) {
+        return res.status(200).json({ success: true, sent: true, method: 'direct_gmail_smtp_465', sentTo });
+      }
+    } catch (err465: any) {
+      console.warn('Gmail SMTP 465 error:', err465?.message || err465);
+    }
+
+    // Attempt 3: Port 587 TLS
+    try {
+      const transporter587 = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false,
+        auth: { user: smtpUser, pass: smtpPass },
+        tls: { rejectUnauthorized: false },
+      });
+
+      for (const targetEmail of targetEmails) {
+        if (!targetEmail || !targetEmail.includes('@') || sentTo.includes(targetEmail)) continue;
+        try {
+          await transporter587.sendMail({
+            from: `"Prime Vascular Care" <${smtpUser}>`,
+            to: targetEmail.trim(),
+            subject,
+            html: htmlContent,
+          });
+          console.log(`[GMAIL SMTP 587 SUCCESS] Direct email sent to ${targetEmail}`);
+          sentCount++;
+          sentTo.push(targetEmail);
+        } catch (indErr: any) {
+          console.error(`Gmail SMTP 587 error for ${targetEmail}:`, indErr?.message || indErr);
+        }
+      }
+
+      if (sentCount > 0) {
+        return res.status(200).json({ success: true, sent: true, method: 'direct_gmail_smtp_587', sentTo });
+      }
+    } catch (err587: any) {
+      console.error('Gmail SMTP 587 error:', err587?.message || err587);
+    }
   }
 
+  // Fallback FormSubmit
   try {
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: parseInt(process.env.SMTP_PORT || '587'),
-      secure: false,
-      auth: { user: smtpUser, pass: smtpPass },
-    });
-
-    await transporter.sendMail({
-      from: `"Prime Vascular Care" <${smtpUser}>`,
-      to: targetEmails.join(', '),
-      subject,
-      html: htmlContent,
-    });
-
-    console.log(`[GMAIL SMTP SUCCESS] Direct email sent to ${targetEmails.join(', ')}`);
-    return res.status(200).json({ success: true, sent: true, method: 'direct_gmail_smtp' });
+    for (const email of targetEmails) {
+      await fetch(`https://formsubmit.co/ajax/${email}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: subject,
+          _captcha: 'false',
+          _template: 'table',
+          Patient_Name: patient.fullName || 'Not provided',
+          Phone: patient.phone || 'Not provided',
+          Patient_Status: patient.type === 'new' ? 'New Patient' : 'Existing Patient',
+          Query_Requirement: patient.reason || patient.symptoms || 'Vascular consultation',
+          Insurance: patient.insuranceProvider || 'Not specified',
+        }),
+      });
+    }
+    return res.status(200).json({ success: true, sent: true, method: 'formsubmit' });
   } catch (err: any) {
-    console.error('Direct Gmail SMTP Error:', err);
-    return res.status(500).json({ error: err?.message || 'Failed to send direct Gmail email' });
+    return res.status(500).json({ error: err?.message || 'Failed to send email' });
   }
 }

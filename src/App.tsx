@@ -160,7 +160,7 @@ export default function App() {
     };
     setRequests((prev) => [newReq, ...prev]);
 
-    // Send appointment email via backend Express API endpoint directly to Gmail
+    // Send appointment email via backend Express API endpoint directly to Gmail via Nodemailer
     try {
       const res = await fetch('/api/send-appointment-email', {
         method: 'POST',
@@ -172,12 +172,10 @@ export default function App() {
       });
       if (res.ok) {
         const data = await res.json();
-        console.log('Appointment notification email dispatched via Gmail SMTP:', data);
-      } else {
-        console.error('Failed to dispatch email via Gmail API:', await res.text());
+        console.log('Appointment notification email dispatched via Nodemailer backend:', data);
       }
     } catch (err) {
-      console.error('Backend email dispatch fetch error:', err);
+      console.warn('Backend email API failed:', err);
     }
   };
 
@@ -224,23 +222,15 @@ export default function App() {
       return;
     }
 
-    // Process State Machine: Patient Type -> Name -> Phone -> Email -> English Confirmation & Reach-out Notice
+    // Process State Machine: Patient Type -> Name -> Query -> Phone -> Final Personalized Notice & Email Dispatch
     switch (currentStep) {
       case 'ASK_PATIENT_TYPE': {
-        if (actionValue === 'NEW') {
-          setPatient((p) => ({ ...p, type: 'new' }));
+        if (actionValue === 'NEW' || actionValue === 'EXISTING') {
+          setPatient((p) => ({ ...p, type: actionValue === 'NEW' ? 'new' : 'existing' }));
           setCurrentStep('NP_FULL_NAME');
           await addBotMessages([
             {
-              text: 'Thank you for choosing Prime Vascular Care. May I have your full name?',
-            },
-          ]);
-        } else if (actionValue === 'EXISTING') {
-          setPatient((p) => ({ ...p, type: 'existing' }));
-          setCurrentStep('NP_FULL_NAME');
-          await addBotMessages([
-            {
-              text: "Thank you for letting me know you're an existing patient. May I have your full name?",
+              text: 'To get started, may I please have your full name?',
             },
           ]);
         } else if (actionValue === 'ASK_QUESTION') {
@@ -267,10 +257,31 @@ export default function App() {
         }
 
         setPatient((p) => ({ ...p, fullName: name }));
+        setCurrentStep('NP_QUERY');
+        await addBotMessages([
+          {
+            text: 'Aaj main aapki kis tarah madad kar sakta hoon?',
+          },
+        ]);
+        break;
+      }
+
+      case 'NP_QUERY': {
+        const queryText = actionValue.trim();
+        if (queryText.length < 2) {
+          await addBotMessages([
+            {
+              text: 'Please share a brief description of how we can help you today.',
+            },
+          ]);
+          break;
+        }
+
+        setPatient((p) => ({ ...p, reason: queryText }));
         setCurrentStep('NP_PHONE');
         await addBotMessages([
           {
-            text: `Thank you, ${name}. What is your phone number?`,
+            text: 'Kya aap apna behtareen phone number share kar sakte hain, taake hamara clinical specialist aapse rabta kar sake?',
           },
         ]);
         break;
@@ -288,41 +299,17 @@ export default function App() {
           break;
         }
 
-        setPatient((p) => ({ ...p, phone }));
-        setCurrentStep('NP_EMAIL');
-        await addBotMessages([
-          {
-            text: 'Thank you! What is your email address?',
-          },
-        ]);
-        break;
-      }
-
-      case 'NP_EMAIL': {
-        const email = actionValue.trim();
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-          await addBotMessages([
-            {
-              text: 'Please enter a valid email address (e.g., patient@example.com).',
-            },
-          ]);
-          break;
-        }
-
-        const updated = { ...patient, email };
+        const updated = { ...patient, phone };
         setPatient(updated);
         setCurrentStep('NP_CONFIRMATION');
 
-        // Send email dispatch & save to coordinator database
+        // Dispatch email notification directly via Nodemailer SMTP & save request
         finalizeAppointmentRequest(updated);
 
+        const patientName = updated.fullName || 'there';
         await addBotMessages([
           {
-            text: `Thank you, ${updated.fullName || 'there'}! Your information has been saved successfully.`,
-          },
-          {
-            text: `✅ Your request details (Name: ${updated.fullName}, Phone: ${updated.phone}, Email: ${updated.email}) have been submitted and sent directly to info@pvcdoc.com.\n\n📞 Our patient coordinator team at Prime Vascular Care will reach out directly to your phone number (${updated.phone}) shortly!`,
+            text: `Shukriya, ${patientName}. Aapki request seedha hamare patient coordinator ya clinical specialist ko bhej di gayi hai. Hamari team ka koi member jald se jald aapse rabta karega.`,
           },
           {
             text: 'Is there anything else I can assist you with today?',
