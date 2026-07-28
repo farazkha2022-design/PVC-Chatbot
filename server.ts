@@ -241,155 +241,32 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
   const smtpPass = (runtimeSmtpConfig.pass || process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "funloomgvkdowcec").replace(/\s+/g, "");
 
   if (smtpUser && smtpPass) {
-    let sentCount = 0;
-    const sentTo: string[] = [];
-
-    // Attempt 1: Nodemailer with service: 'gmail'
     try {
-      const gmailTransporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-        tls: {
-          rejectUnauthorized: false,
-        },
-      });
-
-      for (const targetEmail of targetEmails) {
-        if (!targetEmail || !targetEmail.includes('@')) continue;
-        try {
-          await gmailTransporter.sendMail({
-            from: `"Prime Vascular Care" <${smtpUser}>`,
-            to: targetEmail.trim(),
-            subject,
-            html: htmlContent,
-          });
-          console.log(`[GMAIL SERVICE SUCCESS] Sent email directly to ${targetEmail}`);
-          sentCount++;
-          sentTo.push(targetEmail);
-        } catch (indErr: any) {
-          console.error(`[GMAIL SERVICE ERROR for ${targetEmail}]`, indErr?.message || indErr);
-          logs.push(`Gmail service error for ${targetEmail}: ${indErr?.message || indErr}`);
-        }
-      }
-
-      if (sentCount > 0) {
-        return { sent: true, method: "gmail_service", details: `Sent via Gmail service to ${sentTo.join(", ")}` };
-      }
-    } catch (errGmail: any) {
-      console.warn("[GMAIL SERVICE WARN]", errGmail?.message || errGmail);
-      logs.push(`Gmail service transporter failed: ${errGmail?.message || errGmail}`);
-    }
-
-    // Attempt 2: Port 465 SSL
-    try {
-      const transporter465 = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-        tls: {
-          rejectUnauthorized: false,
-        },
-      });
-
-      for (const targetEmail of targetEmails) {
-        if (!targetEmail || !targetEmail.includes('@') || sentTo.includes(targetEmail)) continue;
-        try {
-          await transporter465.sendMail({
-            from: `"Prime Vascular Care" <${smtpUser}>`,
-            to: targetEmail.trim(),
-            subject,
-            html: htmlContent,
-          });
-          console.log(`[SMTP 465 SUCCESS] Sent email directly to ${targetEmail}`);
-          sentCount++;
-          sentTo.push(targetEmail);
-        } catch (indErr: any) {
-          console.error(`[SMTP 465 ERROR for ${targetEmail}]`, indErr?.message || indErr);
-          logs.push(`SMTP 465 error for ${targetEmail}: ${indErr?.message || indErr}`);
-        }
-      }
-
-      if (sentCount > 0) {
-        return { sent: true, method: "smtp_465", details: `Sent via SMTP 465 to ${sentTo.join(", ")}` };
-      }
-    } catch (err465: any) {
-      console.warn("[SMTP 465 WARN]", err465?.message || err465);
-      logs.push(`SMTP 465 failed: ${err465?.message || err465}`);
-    }
-
-    // Attempt 3: Port 587 TLS
-    try {
-      const transporter587 = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 587,
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || "smtp.gmail.com",
+        port: parseInt(process.env.SMTP_PORT || "587"),
         secure: false,
         auth: {
           user: smtpUser,
           pass: smtpPass,
         },
-        tls: {
-          rejectUnauthorized: false,
-        },
       });
 
-      await transporter587.sendMail({
+      await transporter.sendMail({
         from: `"Prime Vascular Care" <${smtpUser}>`,
         to: targetEmails.join(", "),
         subject,
         html: htmlContent,
       });
-      console.log(`[SMTP 587 SUCCESS] Sent email directly via Nodemailer to ${targetEmails.join(", ")}`);
-      return { sent: true, method: "smtp_587", details: `Sent via SMTP port 587 to ${targetEmails.join(", ")}` };
-    } catch (err587: any) {
-      console.error("[SMTP 587 ERROR]", err587?.message || err587);
-      logs.push(`SMTP 587 failed: ${err587?.message || err587}`);
+      console.log(`[SMTP SUCCESS] Sent email directly via Nodemailer to ${targetEmails.join(", ")}`);
+      return { sent: true, method: "smtp_nodemailer", details: `Direct Nodemailer SMTP sent to ${targetEmails.join(", ")}` };
+    } catch (err: any) {
+      const errMsg = `Nodemailer SMTP failed: ${err?.message || err}`;
+      console.error("[SMTP ERROR]", errMsg);
+      logs.push(errMsg);
     }
   } else {
     logs.push("Nodemailer SMTP skipped: GMAIL_APP_PASSWORD / SMTP_PASS is not set.");
-  }
-
-  // 2. FormSubmit backup dispatch
-  try {
-    let anySent = false;
-    let formSubmitDetails = "";
-    for (const email of targetEmails) {
-      if (!email.includes("@")) continue;
-      const fsResp = await fetch(`https://formsubmit.co/ajax/${email.trim()}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
-        body: JSON.stringify({
-          _subject: subject,
-          _captcha: "false",
-          _template: "table",
-          Patient_Name: patient.fullName || "Not provided",
-          Phone: patient.phone || "Not provided",
-          Patient_Status: patient.type === "new" ? "New Patient" : "Existing Patient",
-          Query_Requirement: patient.reason || patient.symptoms || "Vascular consultation",
-          Insurance: patient.insuranceProvider || "Not specified",
-        }),
-      });
-      const fsData = await fsResp.json();
-      console.log(`[FORMSUBMIT RESULT for ${email}]`, fsData);
-      formSubmitDetails += `${email}: ${fsData.message || JSON.stringify(fsData)}; `;
-      if (fsData.success === "true" || fsData.success === true || fsData.message) {
-        anySent = true;
-      }
-    }
-    if (anySent) {
-      return { sent: true, method: "formsubmit", details: formSubmitDetails };
-    }
-  } catch (err: any) {
-    logs.push(`FormSubmit error: ${err?.message || err}`);
   }
 
   return { sent: false, method: "none", logs };
