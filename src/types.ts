@@ -18,6 +18,8 @@ export type FlowStep =
   | 'NP_END'
   // Existing Patient Flow Steps
   | 'EP_FULL_NAME'
+  | 'EP_DOB'
+  | 'EP_QUERY'
   | 'EP_PHONE'
   | 'EP_CONSENT'
   | 'EP_EMAIL'
@@ -45,9 +47,12 @@ export interface PatientData {
   type: PatientType;
   fullName: string;
   phone: string;
+  dob?: string;
   smsConsent: boolean;
   email: string;
   reason: string;
+  symptoms?: string;
+  patientType?: string;
   referralSource: string;
   requestedTiming: string;
   requestedDateTime: string;

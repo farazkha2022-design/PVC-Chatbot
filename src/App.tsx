@@ -224,16 +224,23 @@ export default function App() {
       return;
     }
 
-    // Process State Machine: Patient Type -> Name -> Query -> Phone -> Confirmation
+    // Process State Machine: Patient Type -> Name -> Query / DOB -> Phone -> Confirmation
     switch (currentStep) {
       case 'ASK_PATIENT_TYPE': {
-        if (actionValue === 'NEW' || actionValue === 'EXISTING') {
-          const patientType = actionValue === 'NEW' ? 'new' : 'existing';
-          setPatient((p) => ({ ...p, type: patientType }));
+        if (actionValue === 'NEW') {
+          setPatient((p) => ({ ...p, type: 'new' }));
           setCurrentStep('NP_FULL_NAME');
           await addBotMessages([
             {
               text: 'Thank you for choosing Prime Vascular Care. May I please have your full name?',
+            },
+          ]);
+        } else if (actionValue === 'EXISTING') {
+          setPatient((p) => ({ ...p, type: 'existing' }));
+          setCurrentStep('EP_FULL_NAME');
+          await addBotMessages([
+            {
+              text: 'Welcome back to Prime Vascular Care! May I please have your full name?',
             },
           ]);
         } else if (actionValue === 'ASK_QUESTION') {
@@ -247,6 +254,7 @@ export default function App() {
         break;
       }
 
+      // --- NEW PATIENT FLOW ---
       case 'NP_FULL_NAME': {
         const name = actionValue.trim();
         const digits = name.replace(/\D/g, '');
@@ -304,13 +312,6 @@ export default function App() {
           {
             text: `Thank you, ${updated.fullName || 'there'}. Your request has been sent directly to our patient coordinator or clinical specialist. A member of our team will get in touch with you as soon as possible.`,
           },
-          {
-            text: 'Is there anything else I can assist you with today?',
-            buttons: [
-              { label: 'Ask a Question', actionValue: 'ASK_QUESTION' },
-              { label: "No, That's All", actionValue: 'NO_THATS_ALL' },
-            ],
-          },
         ]);
         break;
       }
@@ -321,6 +322,112 @@ export default function App() {
           await addBotMessages([
             {
               text: 'Thank you for contacting Prime Vascular Care. Have a wonderful day!',
+            },
+          ]);
+        } else if (actionValue === 'ASK_QUESTION') {
+          setCurrentStep('UNLIMITED_QUESTIONS');
+          await addBotMessages([
+            {
+              text: 'Feel free to ask me any questions about Prime Vascular Care! How can I help you?',
+            },
+          ]);
+        }
+        break;
+      }
+
+      // --- EXISTING PATIENT FLOW ---
+      case 'EP_FULL_NAME': {
+        const name = actionValue.trim();
+        const digits = name.replace(/\D/g, '');
+        if (name.length < 2 || digits.length > 3) {
+          await addBotMessages([
+            {
+              text: 'Please enter a valid full name using letters (e.g., Jane Smith).',
+            },
+          ]);
+          break;
+        }
+
+        setPatient((p) => ({ ...p, fullName: name }));
+        setCurrentStep('EP_DOB');
+        await addBotMessages([
+          {
+            text: `Thank you, ${name}. To verify your patient record, could you please provide your Date of Birth (MM/DD/YYYY)?`,
+          },
+        ]);
+        break;
+      }
+
+      case 'EP_DOB': {
+        const dob = actionValue.trim();
+        if (dob.length < 3) {
+          await addBotMessages([
+            {
+              text: 'Please enter your Date of Birth (e.g., 05/12/1985 or MM/DD/YYYY).',
+            },
+          ]);
+          break;
+        }
+
+        setPatient((p) => ({ ...p, dob }));
+        setCurrentStep('EP_QUERY');
+        await addBotMessages([
+          {
+            text: 'Thank you! How can our clinical team assist you today? Please describe your query, medical requirement, or symptom update.',
+          },
+        ]);
+        break;
+      }
+
+      case 'EP_QUERY': {
+        const queryText = actionValue.trim();
+        setPatient((p) => ({ ...p, reason: queryText, symptoms: queryText }));
+        setCurrentStep('EP_PHONE');
+        await addBotMessages([
+          {
+            text: 'Thank you for providing those details. Could you please share your best contact phone number so our clinical specialist team can reach out to you directly?',
+          },
+        ]);
+        break;
+      }
+
+      case 'EP_PHONE': {
+        const phone = actionValue.trim();
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 7 || digits.length > 15) {
+          await addBotMessages([
+            {
+              text: 'Please enter a valid phone number (e.g., 571-631-7488 or 10 digits) so our team can contact you.',
+            },
+          ]);
+          break;
+        }
+
+        const updated = { ...patient, phone };
+        setPatient(updated);
+        setCurrentStep('EP_CONFIRMATION');
+
+        // Send email notification to all 3 coordinator emails & save request
+        finalizeAppointmentRequest(updated);
+
+        await addBotMessages([
+          {
+            text: `Thank you, ${updated.fullName || 'there'}. Your request has been forwarded directly to our clinical specialist team. A member of our team will contact you as soon as possible.`,
+          },
+          {
+            text: '⚠️ Emergency Disclaimer: If you are experiencing a life-threatening medical emergency or severe symptoms, please dial 911 or visit the nearest emergency room immediately.',
+            isEmergency: true,
+          },
+        ]);
+        break;
+      }
+
+      case 'EP_CONFIRMATION': {
+        if (actionValue === 'NO_THATS_ALL') {
+          setCurrentStep('EP_END');
+          await addBotMessages([
+            {
+              text: 'Thank you for reaching out to Prime Vascular Care. Have a wonderful day!',
             },
           ]);
         } else if (actionValue === 'ASK_QUESTION') {

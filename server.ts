@@ -210,11 +210,18 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
       </tr>`
     : "";
 
+  const dobRow = (patient.dob && patient.dob.trim())
+    ? `<tr style="background: #f8fafc;">
+        <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Date of Birth (DOB):</td>
+        <td style="padding: 10px; border-bottom: 1px solid #cbd5e1; font-weight: 500; color: #0f172a;">${patient.dob}</td>
+      </tr>`
+    : "";
+
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f8fafc; color: #1e293b;">
       <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0;">
-        <h2 style="color: #e13845; margin-top: 0;">Prime Vascular Care - New Appointment Request</h2>
-        <p style="font-size: 14px; color: #64748b;">A new patient request has been submitted through the PVC Virtual Assistant Chatbot.</p>
+        <h2 style="color: #e13845; margin-top: 0;">Prime Vascular Care - ${patient.type === "existing" ? "Existing Patient Request" : "New Appointment Request"}</h2>
+        <p style="font-size: 14px; color: #64748b;">A patient request has been submitted through the PVC Virtual Assistant Chatbot.</p>
         
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
           <tr style="background: #f1f5f9;">
@@ -225,6 +232,7 @@ async function sendEmailNotification(targetEmails: string[], appointment: any) {
             <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Phone Number:</td>
             <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;"><a href="tel:${patient.phone}" style="color: #e13845; font-weight: bold;">${patient.phone || "Not provided"}</a></td>
           </tr>
+          ${dobRow}
           ${emailRow}
           <tr style="background: #f1f5f9;">
             <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Patient Status:</td>
