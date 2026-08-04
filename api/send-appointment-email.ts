@@ -61,6 +61,13 @@ export default async function handler(req: any, res: any) {
       </tr>`
     : '';
 
+  const locationRow = (patient.location && patient.location.trim())
+    ? `<tr style="background: #ffffff;">
+        <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Location in U.S.:</td>
+        <td style="padding: 10px; border-bottom: 1px solid #cbd5e1; font-weight: 500; color: #0f172a;">${patient.location}</td>
+      </tr>`
+    : '';
+
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f8fafc; color: #1e293b;">
       <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0;">
@@ -76,6 +83,7 @@ export default async function handler(req: any, res: any) {
             <td style="padding: 10px; font-weight: bold; border-bottom: 1px solid #cbd5e1;">Phone Number:</td>
             <td style="padding: 10px; border-bottom: 1px solid #cbd5e1;"><a href="tel:${patient.phone}" style="color: #e13845; font-weight: bold;">${patient.phone || 'Not provided'}</a></td>
           </tr>
+          ${locationRow}
           ${dobRow}
           ${emailRow}
           <tr style="background: #f1f5f9;">
@@ -137,7 +145,7 @@ export default async function handler(req: any, res: any) {
           subject,
           from_name: 'Prime Vascular Care Assistant',
           email: targetEmails[0],
-          message: `New Patient Appointment Request:\nName: ${patient.fullName || 'Not provided'}\nPhone: ${patient.phone || 'Not provided'}\nEmail: ${patient.email || 'Not provided'}\nSymptoms: ${patient.symptoms || 'Vascular consultation'}\nInsurance: ${patient.insuranceProvider || 'Not specified'}\nPreferred Time: ${patient.preferredTime || 'Flexible'}\nTarget Recipients: ${targetEmails.join(', ')}`,
+          message: `New Patient Appointment Request:\nName: ${patient.fullName || 'Not provided'}\nPhone: ${patient.phone || 'Not provided'}\nLocation (U.S.): ${patient.location || 'Not provided'}\nEmail: ${patient.email || 'Not provided'}\nSymptoms: ${patient.symptoms || 'Vascular consultation'}\nInsurance: ${patient.insuranceProvider || 'Not specified'}\nPreferred Time: ${patient.preferredTime || 'Flexible'}\nTarget Recipients: ${targetEmails.join(', ')}`,
         }),
       });
       const web3Data = await web3Res.json();

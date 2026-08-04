@@ -7,6 +7,7 @@ export type FlowStep =
   | 'NP_FULL_NAME'
   | 'NP_QUERY'
   | 'NP_PHONE'
+  | 'NP_LOCATION'
   | 'NP_CONSENT'
   | 'NP_EMAIL'
   | 'NP_REASON'
@@ -21,6 +22,7 @@ export type FlowStep =
   | 'EP_DOB'
   | 'EP_QUERY'
   | 'EP_PHONE'
+  | 'EP_LOCATION'
   | 'EP_CONSENT'
   | 'EP_EMAIL'
   | 'EP_REASON'
@@ -48,6 +50,7 @@ export interface PatientData {
   fullName: string;
   phone: string;
   dob?: string;
+  location?: string;
   smsConsent: boolean;
   email: string;
   reason: string;

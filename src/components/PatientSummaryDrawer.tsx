@@ -77,6 +77,15 @@ export const PatientSummaryDrawer: React.FC<PatientSummaryDrawerProps> = ({
                 <span className="font-medium text-gray-900">{patient.phone || 'Pending'}</span>
               </div>
 
+              {patient.location && (
+                <div className="flex justify-between items-center text-gray-800">
+                  <span className="text-gray-500 text-xs flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-teal-600" /> Location (U.S.)
+                  </span>
+                  <span className="font-medium text-gray-900">{patient.location}</span>
+                </div>
+              )}
+
               <div className="flex justify-between items-center text-gray-800">
                 <span className="text-gray-500 text-xs flex items-center gap-1">
                   <Mail className="w-3.5 h-3.5 text-teal-600" /> Email

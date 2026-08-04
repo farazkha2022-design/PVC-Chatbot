@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, ClipboardList, CheckCircle2, Clock, Phone, Mail, User, Calendar, Trash2, Download } from 'lucide-react';
+import { X, ClipboardList, CheckCircle2, Clock, Phone, Mail, User, Calendar, Trash2, Download, MapPin } from 'lucide-react';
 import { AppointmentRequest } from '../types';
 
 interface CoordinatorDashboardProps {
@@ -221,6 +221,15 @@ export const CoordinatorDashboard: React.FC<CoordinatorDashboardProps> = ({
                         <strong>Phone:</strong> {req.patient.phone || 'N/A'}
                       </span>
                     </div>
+
+                    {req.patient.location && (
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                        <span>
+                          <strong>Location (U.S.):</strong> {req.patient.location}
+                        </span>
+                      </div>
+                    )}
 
                     <div className="flex items-center gap-2">
                       <Mail className="w-3.5 h-3.5 text-teal-600 shrink-0" />

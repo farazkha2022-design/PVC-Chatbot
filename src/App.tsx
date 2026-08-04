@@ -283,7 +283,7 @@ export default function App() {
         setCurrentStep('NP_PHONE');
         await addBotMessages([
           {
-            text: 'Could you please share your best contact phone number so our clinical specialist can get in touch with you?',
+            text: 'Could you please share your best contact phone number starting with +1 (e.g., +15551234567) so our clinical specialist can get in touch with you?',
           },
         ]);
         break;
@@ -292,16 +292,38 @@ export default function App() {
       case 'NP_PHONE': {
         const phone = actionValue.trim();
         const digits = phone.replace(/\D/g, '');
-        if (digits.length < 7 || digits.length > 15) {
+        if (!phone.startsWith('+1') || digits.length < 10) {
           await addBotMessages([
             {
-              text: 'Please enter a valid phone number (e.g., 571-631-7488 or 10 digits) so our team can contact you.',
+              text: 'Please enter a valid phone number starting with +1 (e.g., +15551234567 or +1 (555) 123-4567). Adding +1 is mandatory to proceed.',
             },
           ]);
           break;
         }
 
-        const updated = { ...patient, phone };
+        setPatient((p) => ({ ...p, phone }));
+        setCurrentStep('NP_LOCATION');
+
+        await addBotMessages([
+          {
+            text: 'Where are you located in the U.S.?',
+          },
+        ]);
+        break;
+      }
+
+      case 'NP_LOCATION': {
+        const location = actionValue.trim();
+        if (location.length < 2) {
+          await addBotMessages([
+            {
+              text: 'Please enter your location in the U.S. (e.g., City, State or Zip Code). This field is required.',
+            },
+          ]);
+          break;
+        }
+
+        const updated = { ...patient, location };
         setPatient(updated);
         setCurrentStep('NP_CONFIRMATION');
 
@@ -385,7 +407,7 @@ export default function App() {
         setCurrentStep('EP_PHONE');
         await addBotMessages([
           {
-            text: 'Thank you for providing those details. Could you please share your best contact phone number so our clinical specialist team can reach out to you directly?',
+            text: 'Thank you for providing those details. Could you please share your best contact phone number starting with +1 (e.g., +15551234567) so our clinical specialist team can reach out to you directly?',
           },
         ]);
         break;
@@ -394,16 +416,38 @@ export default function App() {
       case 'EP_PHONE': {
         const phone = actionValue.trim();
         const digits = phone.replace(/\D/g, '');
-        if (digits.length < 7 || digits.length > 15) {
+        if (!phone.startsWith('+1') || digits.length < 10) {
           await addBotMessages([
             {
-              text: 'Please enter a valid phone number (e.g., 571-631-7488 or 10 digits) so our team can contact you.',
+              text: 'Please enter a valid phone number starting with +1 (e.g., +15551234567 or +1 (555) 123-4567). Adding +1 is mandatory to proceed.',
             },
           ]);
           break;
         }
 
-        const updated = { ...patient, phone };
+        setPatient((p) => ({ ...p, phone }));
+        setCurrentStep('EP_LOCATION');
+
+        await addBotMessages([
+          {
+            text: 'Where are you located in the U.S.?',
+          },
+        ]);
+        break;
+      }
+
+      case 'EP_LOCATION': {
+        const location = actionValue.trim();
+        if (location.length < 2) {
+          await addBotMessages([
+            {
+              text: 'Please enter your location in the U.S. (e.g., City, State or Zip Code). This field is required.',
+            },
+          ]);
+          break;
+        }
+
+        const updated = { ...patient, location };
         setPatient(updated);
         setCurrentStep('EP_CONFIRMATION');
 
@@ -412,7 +456,7 @@ export default function App() {
 
         await addBotMessages([
           {
-            text: `Thank you, ${updated.fullName || 'there'}. Your request has been forwarded directly to our clinical specialist team. A member of our team will contact you as soon as possible.`,
+            text: `Thank you, ${updated.fullName || 'there'}. Your request has been sent directly to our patient coordinator or clinical specialist. A member of our team will get in touch with you as soon as possible.`,
           },
           {
             text: '⚠️ Emergency Disclaimer: If you are experiencing a life-threatening medical emergency or severe symptoms, please dial 911 or visit the nearest emergency room immediately.',
@@ -508,6 +552,7 @@ export default function App() {
       type: null,
       fullName: '',
       phone: '',
+      location: '',
       smsConsent: false,
       email: '',
       reason: '',
