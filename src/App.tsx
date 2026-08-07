@@ -290,18 +290,23 @@ export default function App() {
       }
 
       case 'NP_PHONE': {
-        const phone = actionValue.trim();
-        const digits = phone.replace(/\D/g, '');
-        if (!phone.startsWith('+1') || digits.length < 10) {
+        const rawPhone = actionValue.trim();
+        const digits = rawPhone.replace(/\D/g, '');
+        if (!rawPhone.startsWith('+1') || digits.length !== 11 || !digits.startsWith('1')) {
           await addBotMessages([
             {
-              text: 'Please enter a valid phone number starting with +1 (e.g., +15551234567 or +1 (555) 123-4567). Adding +1 is mandatory to proceed.',
+              text: 'Please enter a valid phone number starting with +1 followed by exactly 10 digits (e.g., +15551234567 or +1 (555) 123-4567). Total length must be exactly 11 digits including +1.',
             },
           ]);
           break;
         }
 
-        setPatient((p) => ({ ...p, phone }));
+        const areaCode = digits.slice(1, 4);
+        const prefix = digits.slice(4, 7);
+        const line = digits.slice(7, 11);
+        const formattedPhone = `+1 (${areaCode}) ${prefix}-${line}`;
+
+        setPatient((p) => ({ ...p, phone: formattedPhone }));
         setCurrentStep('NP_LOCATION');
 
         await addBotMessages([
@@ -414,18 +419,23 @@ export default function App() {
       }
 
       case 'EP_PHONE': {
-        const phone = actionValue.trim();
-        const digits = phone.replace(/\D/g, '');
-        if (!phone.startsWith('+1') || digits.length < 10) {
+        const rawPhone = actionValue.trim();
+        const digits = rawPhone.replace(/\D/g, '');
+        if (!rawPhone.startsWith('+1') || digits.length !== 11 || !digits.startsWith('1')) {
           await addBotMessages([
             {
-              text: 'Please enter a valid phone number starting with +1 (e.g., +15551234567 or +1 (555) 123-4567). Adding +1 is mandatory to proceed.',
+              text: 'Please enter a valid phone number starting with +1 followed by exactly 10 digits (e.g., +15551234567 or +1 (555) 123-4567). Total length must be exactly 11 digits including +1.',
             },
           ]);
           break;
         }
 
-        setPatient((p) => ({ ...p, phone }));
+        const areaCode = digits.slice(1, 4);
+        const prefix = digits.slice(4, 7);
+        const line = digits.slice(7, 11);
+        const formattedPhone = `+1 (${areaCode}) ${prefix}-${line}`;
+
+        setPatient((p) => ({ ...p, phone: formattedPhone }));
         setCurrentStep('EP_LOCATION');
 
         await addBotMessages([
